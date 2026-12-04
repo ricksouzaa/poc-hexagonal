@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import poc.hexagonal.adapters.in.rest.customer.dtos.request.CustomerRequest;
 import poc.hexagonal.adapters.in.rest.customer.dtos.response.CustomerResponse;
 import poc.hexagonal.adapters.in.rest.customer.mappers.CustomerResourceMapper;
-import poc.hexagonal.application.core.domains.customer.application.ports.in.CustomerServicePort;
+import poc.hexagonal.core.domains.customer.application.ports.in.CustomerServicePort;
 
 import java.util.List;
 

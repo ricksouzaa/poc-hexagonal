@@ -25,7 +25,7 @@ Fatos para implementação e integração. Narrativa e limites de produto: [01-v
 
 ```
 poc.hexagonal
-├── application.core                    # o hexágono (núcleo)
+├── core                                # o hexágono (núcleo)
 │   ├── domains                         # um pacote por contexto: customer hoje; sales, stock... amanhã
 │   │   └── customer
 │   │       ├── domain                  # camada de domínio: Customer (builder que valida), Address, CustomerValidator, exceções

@@ -15,10 +15,10 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
-import poc.hexagonal.application.core.exceptions.BusinessRuleException;
-import poc.hexagonal.application.core.exceptions.CoreException;
-import poc.hexagonal.application.core.exceptions.NotFoundException;
-import poc.hexagonal.application.core.exceptions.UnavailableException;
+import poc.hexagonal.core.exceptions.BusinessRuleException;
+import poc.hexagonal.core.exceptions.CoreException;
+import poc.hexagonal.core.exceptions.NotFoundException;
+import poc.hexagonal.core.exceptions.UnavailableException;
 
 import java.util.List;
 

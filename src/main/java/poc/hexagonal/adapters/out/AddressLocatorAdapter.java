@@ -10,12 +10,12 @@ import poc.hexagonal.adapters.out.clients.brasilapi.BrasilApiCepRestClient;
 import poc.hexagonal.adapters.out.clients.brasilapi.mappers.BrasilApiCepMapper;
 import poc.hexagonal.adapters.out.clients.viacep.ViaCepRestClient;
 import poc.hexagonal.adapters.out.clients.viacep.mappers.ViaCepAddressMapper;
-import poc.hexagonal.application.core.domains.customer.domain.Address;
-import poc.hexagonal.application.core.domains.customer.application.ports.out.AddressLocatorPort;
-import poc.hexagonal.application.core.domains.customer.application.ports.out.AddressLocatorResult;
-import poc.hexagonal.application.core.domains.customer.application.ports.out.AddressLocatorResult.Found;
-import poc.hexagonal.application.core.domains.customer.application.ports.out.AddressLocatorResult.NotFound;
-import poc.hexagonal.application.core.domains.customer.application.ports.out.AddressLocatorResult.Unavailable;
+import poc.hexagonal.core.domains.customer.domain.Address;
+import poc.hexagonal.core.domains.customer.application.ports.out.AddressLocatorPort;
+import poc.hexagonal.core.domains.customer.application.ports.out.AddressLocatorResult;
+import poc.hexagonal.core.domains.customer.application.ports.out.AddressLocatorResult.Found;
+import poc.hexagonal.core.domains.customer.application.ports.out.AddressLocatorResult.NotFound;
+import poc.hexagonal.core.domains.customer.application.ports.out.AddressLocatorResult.Unavailable;
 
 @Slf4j
 @Component

@@ -3,7 +3,7 @@ package poc.hexagonal.adapters.out.clients.brasilapi.mappers;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import poc.hexagonal.adapters.out.clients.brasilapi.dtos.BrasilApiCepResponse;
-import poc.hexagonal.application.core.domains.customer.domain.Address;
+import poc.hexagonal.core.domains.customer.domain.Address;
 
 @Mapper(componentModel = "spring")
 public interface BrasilApiCepMapper {

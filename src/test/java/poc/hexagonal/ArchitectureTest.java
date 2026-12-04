@@ -16,7 +16,7 @@ class ArchitectureTest {
 
   @ArchTest
   static final ArchRule coreDoesNotDependOnFrameworksOrAdapters =
-      noClasses().that().resideInAPackage("..application.core..")
+      noClasses().that().resideInAPackage("..core..")
                  .should().dependOnClassesThat().resideInAnyPackage(
                      "org.springframework..",
                      "jakarta..",
