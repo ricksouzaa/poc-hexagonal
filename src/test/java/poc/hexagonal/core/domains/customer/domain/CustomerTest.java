@@ -57,6 +57,15 @@ class CustomerTest {
     assertThrows(InvalidCustomerNameException.class, () -> customer.toBuilder().name(null).build());
   }
 
+  @Test
+  void validatorCanBeUsedWithoutACustomer() {
+    assertEquals("52998224725", CustomerValidator.taxIdNumber("529.982.247-25"));
+    assertEquals("01310100", CustomerValidator.zipCode("01310-100"));
+    assertEquals("Maria", CustomerValidator.name("  Maria "));
+    assertThrows(InvalidCustomerNameException.class, () -> CustomerValidator.name(""));
+    assertThrows(AddressNotInformedException.class, () -> CustomerValidator.address(null));
+  }
+
   private static Customer.CustomerBuilder valid() {
     return Customer.builder().name("Maria").taxIdNumber("52998224725").address(ADDRESS);
   }

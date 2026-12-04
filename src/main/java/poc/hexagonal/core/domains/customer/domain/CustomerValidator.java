@@ -1,15 +1,35 @@
 package poc.hexagonal.core.domains.customer.domain;
 
+import poc.hexagonal.core.domains.customer.domain.exceptions.AddressNotInformedException;
+import poc.hexagonal.core.domains.customer.domain.exceptions.InvalidCustomerNameException;
 import poc.hexagonal.core.domains.customer.domain.exceptions.InvalidTaxIdNumberException;
 import poc.hexagonal.core.domains.customer.domain.exceptions.InvalidZipCodeException;
 
 /**
- * Regras de formato dos dados do cliente. Chamada pelo build() do Customer e pelo Address,
- * então nenhum dos dois existe com CPF ou CEP inválido.
+ * Todas as regras dos dados do cliente num lugar só. O Customer e o Address chamam estes
+ * métodos ao serem construídos, e qualquer outro ponto do núcleo pode reutilizá-los sem
+ * precisar instanciar um Customer. Cada método devolve o valor normalizado ou lança a
+ * exceção de negócio correspondente.
  */
 public final class CustomerValidator {
 
   private CustomerValidator() {
+  }
+
+  /** Nome: obrigatório. Devolve sem espaços nas pontas. */
+  public static String name(String value) {
+    if (value == null || value.isBlank()) {
+      throw new InvalidCustomerNameException();
+    }
+    return value.strip();
+  }
+
+  /** Endereço: obrigatório (o CEP dele já é validado pelo próprio Address). */
+  public static Address address(Address value) {
+    if (value == null) {
+      throw new AddressNotInformedException();
+    }
+    return value;
   }
 
   /** CPF: 11 dígitos e dígitos verificadores válidos. Devolve só os dígitos. */
