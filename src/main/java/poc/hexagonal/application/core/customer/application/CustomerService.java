@@ -21,13 +21,13 @@ public class CustomerService implements CustomerServicePort {
   private final AddressLocatorPort      addressLocatorPort;
 
   @Override
-  public void save(Customer customer) throws InvalidTaxIdNumberException, AddressNotFoundException, InvalidZipCodeException, AddressNotInformedException {
+  public void save(Customer customer) {
     validateTaxIdNumber(customer.getTaxIdNumber());
     locateAddress(customer);
     customerPersistencePort.save(customer);
   }
 
-  private void locateAddress(Customer customer) throws AddressNotFoundException, InvalidZipCodeException, AddressNotInformedException {
+  private void locateAddress(Customer customer) {
     validateAddress(customer.getAddress());
 
     var address = addressLocatorPort.findByZipCode(customer.getAddress().getZipCode())
@@ -36,13 +36,13 @@ public class CustomerService implements CustomerServicePort {
     customer.setAddress(address);
   }
 
-  private static void validateTaxIdNumber(String taxIdNumber) throws InvalidTaxIdNumberException {
+  private static void validateTaxIdNumber(String taxIdNumber) {
     if (taxIdNumber == null || taxIdNumber.length() != 11) {
       throw new InvalidTaxIdNumberException();
     }
   }
 
-  private static void validateAddress(Address address) throws InvalidZipCodeException, AddressNotInformedException {
+  private static void validateAddress(Address address) {
     if (address == null) {
       throw new AddressNotInformedException();
     }
@@ -53,13 +53,13 @@ public class CustomerService implements CustomerServicePort {
   }
 
   @Override
-  public void delete(String id) throws CustomerNotFoundException {
+  public void delete(String id) {
     findById(id);
     customerPersistencePort.delete(id);
   }
 
   @Override
-  public Customer findById(String id) throws CustomerNotFoundException {
+  public Customer findById(String id) {
     return customerPersistencePort.findById(id)
                                   .orElseThrow(CustomerNotFoundException::new);
   }

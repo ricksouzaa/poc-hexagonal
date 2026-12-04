@@ -1,8 +1,8 @@
 package poc.hexagonal.application.core.customer.domain.exceptions;
 
-import poc.hexagonal.application.core.exceptions.CoreException;
+import poc.hexagonal.application.core.exceptions.BusinessRuleException;
 
-public class AddressNotInformedException extends CoreException {
+public class AddressNotInformedException extends BusinessRuleException {
   public AddressNotInformedException() {
     super("Address not informed");
   }
