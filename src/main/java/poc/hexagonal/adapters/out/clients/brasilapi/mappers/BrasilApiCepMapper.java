@@ -1,18 +1,16 @@
 package poc.hexagonal.adapters.out.clients.brasilapi.mappers;
 
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import poc.hexagonal.adapters.mappers.ValueObjectMappings;
 import poc.hexagonal.adapters.out.clients.brasilapi.dtos.BrasilApiCepResponse;
 import poc.hexagonal.application.core.customer.domain.Address;
-import poc.hexagonal.application.core.customer.domain.ZipCode;
 
-@Component
-public class BrasilApiCepMapper {
-  public Address toModel(BrasilApiCepResponse response) {
-    return new Address(new ZipCode(response.getCep()),
-                       response.getStreet(),
-                       "",
-                       response.getNeighborhood(),
-                       response.getCity(),
-                       response.getState());
-  }
+@Mapper(componentModel = "spring")
+public interface BrasilApiCepMapper extends ValueObjectMappings {
+
+  @Mapping(target = "zipCode", source = "cep")
+  @Mapping(target = "district", source = "neighborhood")
+  @Mapping(target = "complement", constant = "")
+  Address toModel(BrasilApiCepResponse response);
 }

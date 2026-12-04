@@ -1,36 +1,18 @@
 package poc.hexagonal.adapters.in.rest.customer.mappers;
 
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import poc.hexagonal.adapters.in.rest.customer.dtos.request.CustomerRequest;
-import poc.hexagonal.adapters.in.rest.customer.dtos.response.AddressResponse;
 import poc.hexagonal.adapters.in.rest.customer.dtos.response.CustomerResponse;
+import poc.hexagonal.adapters.mappers.ValueObjectMappings;
 import poc.hexagonal.application.core.customer.application.ports.in.CustomerCommand;
-import poc.hexagonal.application.core.customer.domain.Address;
 import poc.hexagonal.application.core.customer.domain.Customer;
 
-/** Traduz o JSON da API para o comando do núcleo e o agregado de volta para JSON. */
-@Component
-public class CustomerResourceMapper {
+@Mapper(componentModel = "spring")
+public interface CustomerResourceMapper extends ValueObjectMappings {
 
-  public CustomerCommand toCommand(CustomerRequest request) {
-    var zipCode = request.getAddress() == null ? null : request.getAddress().getZipCode();
-    return new CustomerCommand(request.getName(), request.getTaxIdNumber(), request.getBirthday(), zipCode);
-  }
+  @Mapping(target = "zipCode", source = "address.zipCode")
+  CustomerCommand toCommand(CustomerRequest customerRequest);
 
-  public CustomerResponse toDto(Customer customer) {
-    return new CustomerResponse(customer.getId().value(),
-                                customer.getName(),
-                                customer.getTaxIdNumber().value(),
-                                customer.getBirthday(),
-                                toDto(customer.getAddress()));
-  }
-
-  private static AddressResponse toDto(Address address) {
-    return new AddressResponse(address.zipCode().value(),
-                               address.street(),
-                               address.complement(),
-                               address.district(),
-                               address.city(),
-                               address.state());
-  }
+  CustomerResponse toDto(Customer customer);
 }

@@ -15,7 +15,7 @@ Fatos para implementação e integração. Narrativa e limites de produto: [01-v
 | Banco (padrão) | H2 em memória `jdbc:h2:mem:hexagonal` |
 | OpenAPI | Springdoc **3.0.3** |
 | Validação | Jakarta Validation |
-| Mappers | Escritos à mão (`@Component`) nos adapters; o domínio usa Value Objects e fábricas estáticas, sem setters |
+| MapStruct | **1.6.3** + Lombok — `@Mapper(componentModel = "spring")`; no Maven, ordem dos annotation processors: **Lombok → lombok-mapstruct-binding → mapstruct-processor**. Conversões Value Object ↔ String em `adapters.mappers.ValueObjectMappings`; para montar `Customer`, o MapStruct usa o builder do domínio |
 | Lombok | Só nos adapters e na infraestrutura; o núcleo não usa |
 | ArchUnit | **1.3.0** (test) — `ArchitectureTest` garante a regra de dependência |
 
