@@ -15,7 +15,9 @@ Fatos para implementação e integração. Narrativa e limites de produto: [01-v
 | Banco (padrão) | H2 em memória `jdbc:h2:mem:hexagonal` |
 | OpenAPI | Springdoc **3.0.3** |
 | Validação | Jakarta Validation |
-| MapStruct | **1.6.3** + Lombok — `@Mapper(componentModel = "spring")`; no Maven, ordem dos annotation processors: **Lombok → lombok-mapstruct-binding → mapstruct-processor** |
+| Mappers | Escritos à mão (`@Component`) nos adapters; o domínio usa Value Objects e fábricas estáticas, sem setters |
+| Lombok | Só nos adapters e na infraestrutura; o núcleo não usa |
+| ArchUnit | **1.3.0** (test) — `ArchitectureTest` garante a regra de dependência |
 
 ---
 
@@ -23,19 +25,23 @@ Fatos para implementação e integração. Narrativa e limites de produto: [01-v
 
 ```
 poc.hexagonal
-├── application.core          # domínio, portas, CustomerService, CoreException
-├── adapters.in.rest        # CustomerResource, DTOs, mappers REST
-├── adapters.out            # persistência, ViaCEP + BrasilAPI (Feign), `AddressLocatorAdapter`
-└── infrastructure          # @Configuration, ControllerAdvice, SpringDoc
+├── application.core
+│   ├── customer.domain        # Customer (agregado), CustomerId, TaxIdNumber, ZipCode, Address, exceções
+│   ├── customer.application   # CustomerService + ports.in (CustomerUseCases, CustomerCommand) e ports.out
+│   └── exceptions             # CoreException → NotFound / BusinessRule / Unavailable
+├── adapters.in.rest           # CustomerResource, DTOs, mapper, RestExceptionHandler
+├── adapters.out               # persistência JPA, ViaCEP + BrasilAPI (Feign), AddressLocatorAdapter
+└── infrastructure             # @Configuration (CustomerConfig), SpringDoc
 ```
 
 ---
 
-## Regras no domínio (`CustomerService`)
+## Regras no domínio
 
-- `taxIdNumber`: **11** caracteres (DTO: `@Size(11)`).
-- Endereço obrigatório; CEP **8** caracteres no request.
-- `save`: endereço substituído pelo retorno de `AddressLocatorPort` (ViaCEP primário; BrasilAPI v1 só em falha técnica — ver seção CEP abaixo).
+- `TaxIdNumber` (CPF): normaliza para dígitos, exige 11 e valida os dígitos verificadores (DTO continua com `@Size(11)`).
+- `ZipCode` (CEP): normaliza para dígitos e exige 8.
+- `Customer`: só nasce por `register` (gera o `CustomerId`) ou `restore` (persistência) e só muda por `update`; nome, CPF e endereço são obrigatórios.
+- `CustomerService` (um serviço com todos os casos de uso) orquestra: no `register` e no `update`, o endereço vem de `AddressLocatorPort` (ViaCEP primário; BrasilAPI v1 só em falha técnica — ver seção CEP abaixo).
 
 ---
 
@@ -58,7 +64,7 @@ poc.hexagonal
 
 | Método | Caminho | Resposta típica |
 |--------|---------|-------------------|
-| POST | `/customers` | 201 sem body |
+| POST | `/customers` | 201 sem body, com `Location: /customers/{id}` |
 | PUT | `/customers/{id}` | 204 ou 404 |
 | DELETE | `/customers/{id}` | 204 ou 404 |
 | GET | `/customers/{id}` | 200 ou 404 |
@@ -71,17 +77,18 @@ poc.hexagonal
 | Situação | Status |
 |----------|--------|
 | Bean Validation no body | **400** `ProblemDetail` |
-| `CoreException` (domínio) | **400** `ProblemDetail` |
-| Cliente não existe (GET/PUT/DELETE por id) | **404** (tratado no controller) |
+| `BusinessRuleException` (CPF, CEP, nome, endereço inexistente) | **400** `ProblemDetail` |
+| `NotFoundException` (cliente não existe em GET/PUT/DELETE) | **404** `ProblemDetail` |
+| `UnavailableException` (ViaCEP e BrasilAPI fora do ar) | **503** `ProblemDetail` |
 | Outras exceções | **500** |
 
-**Contrato:** falha de CEP no POST costuma vir como **400** (`AddressNotFoundException`); alinhar com consumidores se desejarem outro código.
+Todo o mapeamento exceção → status fica em `adapters.in.rest.RestExceptionHandler`; o núcleo não conhece HTTP.
 
 ---
 
 ## Persistência (resumo)
 
-Entidades `CustomerEntity` / `AddressEntity`; DDL gerado, `create-drop`. Detalhes, riscos e scripts SQL: [04-modelo-dados.md](04-modelo-dados.md).
+Entidade `CustomerEntity` com o endereço em `@Embedded AddressEmbeddable` (colunas na própria tabela); `id` atribuído pelo domínio; DDL gerado, `create-drop`. Detalhes, riscos e scripts SQL: [04-modelo-dados.md](04-modelo-dados.md).
 
 ---
 
@@ -94,7 +101,7 @@ Ordem e contratos (detalhes e critérios de fallback: [adr/0001-viacep-e-alterna
 | 1ª | `ViaCepRestClient` | `https://viacep.com.br/ws/{zipCode}/json` |
 | 2ª (só falha técnica na 1ª) | `BrasilApiCepRestClient` | `{brasilapi.cep.base-url}/api/cep/v1/{cep}` — padrão `https://brasilapi.com.br` |
 
-- **`AddressLocatorAdapter`** implementa `AddressLocatorPort`: tenta ViaCEP; se resposta de negócio (`erro: true` ou sem CEP útil), retorna vazio **sem** chamar BrasilAPI; se `FeignException` / rede indicar falha técnica (ex.: 5xx, 429, 403, sem status), tenta BrasilAPI v1; CEP no modelo fica **só dígitos** (8 posições).
+- **`AddressLocatorAdapter`** implementa `AddressLocatorPort`: tenta ViaCEP; se resposta de negócio (`erro: true` ou sem CEP útil), retorna `NotFound` **sem** chamar BrasilAPI; se `FeignException` / rede indicar falha técnica (ex.: 5xx, 429, 403, sem status), tenta BrasilAPI v1; se a BrasilAPI também falhar tecnicamente, retorna `Unavailable`. A normalização do CEP (só dígitos) é feita pelo `ZipCode`.
 - **Observabilidade:** logs em nível DEBUG com `cep_provider=viacep|brasilapi` (sem dados pessoais).
 - **Timeouts Feign:** `application.properties` — `findAddressByZipCode` (ViaCEP) e `brasilApiCep` (`connect-timeout` / `read-timeout`).
 
@@ -102,7 +109,7 @@ Ordem e contratos (detalhes e critérios de fallback: [adr/0001-viacep-e-alterna
 
 ## Configuração útil
 
-- `CustomerConfig`: bean `CustomerServicePort`.
+- `CustomerConfig`: bean `CustomerUseCases` (o núcleo não tem anotações Spring).
 - H2 console: `/h2`
 - `spring.jpa.show-sql=true` (dev)
 
@@ -110,7 +117,9 @@ Ordem e contratos (detalhes e critérios de fallback: [adr/0001-viacep-e-alterna
 
 ## Testes
 
+- `CustomerTest` — regras do domínio e Value Objects, sem mock  
 - `CustomerServiceTest` — unitário, portas mockadas  
+- `ArchitectureTest` — ArchUnit, regra de dependência do hexágono  
 - `AddressLocatorAdapterTest` — unitário, ViaCEP + BrasilAPI mockados (fallback e não-fallback)  
 - `PocHexagonalApplicationTests` — contexto Spring  
 

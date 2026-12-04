@@ -10,10 +10,14 @@ Estas regras **não podem ser violadas** em nenhuma implementação neste reposi
 ## Regra de dependência
 
 - **Dentro para fora:** `application.core` **não importa** Spring Web, Spring Data, JPA (`jakarta.persistence`), Feign, DTOs REST nem classes de `adapters` ou `infrastructure` (exceto tipos puros do JDK).
-- **Núcleo:** domínio, portas (`ports.in`, `ports.out`), serviços de aplicação e modelos de domínio ficam em `poc.hexagonal.application.core`.
-- **Driving adapters:** HTTP em `adapters.in.rest` — apenas orquestração, validação de entrada (Bean Validation), mapeamento DTO ↔ domínio e tradução de status HTTP. **Sem regra de negócio.**
+- **Núcleo:** fica em `poc.hexagonal.application.core`, separado em:
+  - `customer.domain` — agregado, Value Objects e exceções de negócio (sem dependência da camada de aplicação);
+  - `customer.application` — serviço de aplicação (um por agregado, com todos os casos de uso) e portas (`ports.in`, `ports.out`);
+  - `exceptions` — `CoreException` e as categorias `NotFoundException`, `BusinessRuleException`, `UnavailableException`.
+- **Driving adapters:** HTTP em `adapters.in.rest` — apenas validação de entrada (Bean Validation), mapeamento DTO ↔ comando/domínio e tradução para HTTP (o `RestExceptionHandler` também mora aqui). **Sem regra de negócio e sem sequência de caso de uso** (nada de "buscar, ajustar, salvar" no resource).
 - **Driven adapters:** JPA, Feign e integrações em `adapters.out` — implementam portas e mapeiam para o modelo de domínio.
-- **Infraestrutura:** configuração Spring (`@Configuration`, `@Bean`), `RestControllerAdvice`, OpenAPI em `infrastructure`.
+- **Infraestrutura:** configuração Spring (`@Configuration`, `@Bean`) e OpenAPI em `infrastructure`.
+- **Verificação:** `ArchitectureTest` (ArchUnit) quebra o build se a regra de dependência for violada.
 
 ## O que é proibido
 
