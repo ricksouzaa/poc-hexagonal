@@ -1,7 +1,7 @@
-package poc.hexagonal.application.core.customer.domain;
+package poc.hexagonal.application.core.domains.customer.domain;
 
-import poc.hexagonal.application.core.customer.domain.exceptions.InvalidTaxIdNumberException;
-import poc.hexagonal.application.core.customer.domain.exceptions.InvalidZipCodeException;
+import poc.hexagonal.application.core.domains.customer.domain.exceptions.InvalidTaxIdNumberException;
+import poc.hexagonal.application.core.domains.customer.domain.exceptions.InvalidZipCodeException;
 
 /**
  * Regras de formato dos dados do cliente. Chamada pelo build() do Customer e pelo Address,

@@ -1,4 +1,4 @@
-package poc.hexagonal.application.core.customer.domain;
+package poc.hexagonal.application.core.domains.customer.domain;
 
 /** Imutável. O CEP é validado e normalizado para só dígitos ao criar o endereço. */
 public record Address(String zipCode,

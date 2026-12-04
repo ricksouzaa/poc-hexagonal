@@ -1,6 +1,6 @@
-package poc.hexagonal.application.core.customer.application.ports.out;
+package poc.hexagonal.application.core.domains.customer.application.ports.out;
 
-import poc.hexagonal.application.core.customer.domain.Address;
+import poc.hexagonal.application.core.domains.customer.domain.Address;
 
 /**
  * Resultado explícito da busca de endereço. Separa "o CEP não existe" (problema do dado)

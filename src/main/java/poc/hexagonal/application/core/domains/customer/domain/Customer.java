@@ -1,7 +1,7 @@
-package poc.hexagonal.application.core.customer.domain;
+package poc.hexagonal.application.core.domains.customer.domain;
 
-import poc.hexagonal.application.core.customer.domain.exceptions.AddressNotInformedException;
-import poc.hexagonal.application.core.customer.domain.exceptions.InvalidCustomerNameException;
+import poc.hexagonal.application.core.domains.customer.domain.exceptions.AddressNotInformedException;
+import poc.hexagonal.application.core.domains.customer.domain.exceptions.InvalidCustomerNameException;
 
 import java.time.LocalDate;
 import java.util.UUID;

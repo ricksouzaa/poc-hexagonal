@@ -1,10 +1,10 @@
-package poc.hexagonal.application.core.customer.domain;
+package poc.hexagonal.application.core.domains.customer.domain;
 
 import org.junit.jupiter.api.Test;
-import poc.hexagonal.application.core.customer.domain.exceptions.AddressNotInformedException;
-import poc.hexagonal.application.core.customer.domain.exceptions.InvalidCustomerNameException;
-import poc.hexagonal.application.core.customer.domain.exceptions.InvalidTaxIdNumberException;
-import poc.hexagonal.application.core.customer.domain.exceptions.InvalidZipCodeException;
+import poc.hexagonal.application.core.domains.customer.domain.exceptions.AddressNotInformedException;
+import poc.hexagonal.application.core.domains.customer.domain.exceptions.InvalidCustomerNameException;
+import poc.hexagonal.application.core.domains.customer.domain.exceptions.InvalidTaxIdNumberException;
+import poc.hexagonal.application.core.domains.customer.domain.exceptions.InvalidZipCodeException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;

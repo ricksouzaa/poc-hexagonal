@@ -1,4 +1,4 @@
-package poc.hexagonal.application.core.customer.domain.exceptions;
+package poc.hexagonal.application.core.domains.customer.domain.exceptions;
 
 import poc.hexagonal.application.core.exceptions.NotFoundException;
 

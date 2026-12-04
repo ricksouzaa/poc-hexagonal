@@ -4,8 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import poc.hexagonal.adapters.out.persistence.customer.CustomerRepository;
 import poc.hexagonal.adapters.out.persistence.customer.mappers.CustomerEntityMapper;
-import poc.hexagonal.application.core.customer.domain.Customer;
-import poc.hexagonal.application.core.customer.application.ports.out.CustomerPersistencePort;
+import poc.hexagonal.application.core.domains.customer.domain.Customer;
+import poc.hexagonal.application.core.domains.customer.application.ports.out.CustomerPersistencePort;
 
 import java.util.List;
 import java.util.Optional;

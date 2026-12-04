@@ -28,9 +28,9 @@ class ArchitectureTest {
 
   @ArchTest
   static final ArchRule domainDoesNotDependOnApplication =
-      noClasses().that().resideInAPackage("..core.customer.domain..")
-                 .should().dependOnClassesThat().resideInAPackage("..core.customer.application..")
-                 .because("o domínio não sabe quem o orquestra");
+      noClasses().that().resideInAPackage("..core.domains.*.domain..")
+                 .should().dependOnClassesThat().resideInAPackage("..core.domains.*.application..")
+                 .because("em cada contexto (customer, sales...), o modelo não sabe quem o orquestra");
 
   @ArchTest
   static final ArchRule drivingAdaptersDoNotTalkToDrivenAdapters =

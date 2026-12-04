@@ -1,16 +1,16 @@
-package poc.hexagonal.application.core.customer.application;
+package poc.hexagonal.application.core.domains.customer.application;
 
-import poc.hexagonal.application.core.customer.application.ports.in.CustomerServicePort;
-import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorPort;
-import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.Found;
-import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.NotFound;
-import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.Unavailable;
-import poc.hexagonal.application.core.customer.application.ports.out.CustomerPersistencePort;
-import poc.hexagonal.application.core.customer.domain.Address;
-import poc.hexagonal.application.core.customer.domain.Customer;
-import poc.hexagonal.application.core.customer.domain.exceptions.AddressLocatorUnavailableException;
-import poc.hexagonal.application.core.customer.domain.exceptions.AddressNotFoundException;
-import poc.hexagonal.application.core.customer.domain.exceptions.CustomerNotFoundException;
+import poc.hexagonal.application.core.domains.customer.application.ports.in.CustomerServicePort;
+import poc.hexagonal.application.core.domains.customer.application.ports.out.AddressLocatorPort;
+import poc.hexagonal.application.core.domains.customer.application.ports.out.AddressLocatorResult.Found;
+import poc.hexagonal.application.core.domains.customer.application.ports.out.AddressLocatorResult.NotFound;
+import poc.hexagonal.application.core.domains.customer.application.ports.out.AddressLocatorResult.Unavailable;
+import poc.hexagonal.application.core.domains.customer.application.ports.out.CustomerPersistencePort;
+import poc.hexagonal.application.core.domains.customer.domain.Address;
+import poc.hexagonal.application.core.domains.customer.domain.Customer;
+import poc.hexagonal.application.core.domains.customer.domain.exceptions.AddressLocatorUnavailableException;
+import poc.hexagonal.application.core.domains.customer.domain.exceptions.AddressNotFoundException;
+import poc.hexagonal.application.core.domains.customer.domain.exceptions.CustomerNotFoundException;
 
 import java.util.List;
 
