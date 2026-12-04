@@ -1,7 +1,7 @@
 package poc.hexagonal.application.core.customer.application;
 
 import poc.hexagonal.application.core.customer.application.ports.in.CustomerCommand;
-import poc.hexagonal.application.core.customer.application.ports.in.CustomerUseCases;
+import poc.hexagonal.application.core.customer.application.ports.in.CustomerServicePort;
 import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorPort;
 import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.Found;
 import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.NotFound;
@@ -23,7 +23,7 @@ import java.util.List;
  * Serviço de aplicação: um só, com todos os casos de uso de Customer.
  * Orquestra as portas; as regras do cliente moram no próprio {@link Customer} e nos Value Objects.
  */
-public class CustomerService implements CustomerUseCases {
+public class CustomerService implements CustomerServicePort {
 
   private final CustomerPersistencePort customerPersistencePort;
   private final AddressLocatorPort      addressLocatorPort;

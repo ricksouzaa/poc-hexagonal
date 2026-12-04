@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import poc.hexagonal.adapters.in.rest.customer.dtos.request.CustomerRequest;
 import poc.hexagonal.adapters.in.rest.customer.dtos.response.CustomerResponse;
 import poc.hexagonal.adapters.in.rest.customer.mappers.CustomerResourceMapper;
-import poc.hexagonal.application.core.customer.application.ports.in.CustomerUseCases;
+import poc.hexagonal.application.core.customer.application.ports.in.CustomerServicePort;
 import poc.hexagonal.application.core.customer.domain.CustomerId;
 
 import java.util.List;
@@ -33,40 +33,40 @@ import static org.springframework.web.servlet.support.ServletUriComponentsBuilde
 @RequiredArgsConstructor
 class CustomerResource {
 
-  private final CustomerUseCases       customerUseCases;
+  private final CustomerServicePort    customerServicePort;
   private final CustomerResourceMapper customerResourceMapper;
 
   @PostMapping
   ResponseEntity<Void> create(@RequestBody @Valid CustomerRequest customerRequest) {
-    var id = customerUseCases.register(customerResourceMapper.toCommand(customerRequest));
+    var id = customerServicePort.register(customerResourceMapper.toCommand(customerRequest));
     var location = fromCurrentRequest().path("/{id}").buildAndExpand(id.value()).toUri();
     return created(location).build();
   }
 
   @PutMapping("/{id}")
   ResponseEntity<Void> update(@PathVariable String id, @RequestBody @Valid CustomerRequest customerRequest) {
-    customerUseCases.update(new CustomerId(id), customerResourceMapper.toCommand(customerRequest));
+    customerServicePort.update(new CustomerId(id), customerResourceMapper.toCommand(customerRequest));
     return noContent().build();
   }
 
   @DeleteMapping("/{id}")
   ResponseEntity<Void> deleteById(@PathVariable String id) {
-    customerUseCases.delete(new CustomerId(id));
+    customerServicePort.delete(new CustomerId(id));
     return noContent().build();
   }
 
   @GetMapping("/{id}")
   ResponseEntity<CustomerResponse> findById(@PathVariable String id) {
-    var customer = customerUseCases.findById(new CustomerId(id));
+    var customer = customerServicePort.findById(new CustomerId(id));
     return ResponseEntity.ok(customerResourceMapper.toDto(customer));
   }
 
   @GetMapping
   ResponseEntity<List<CustomerResponse>> listAll() {
-    var response = customerUseCases.findAll()
-                                   .stream()
-                                   .map(customerResourceMapper::toDto)
-                                   .toList();
+    var response = customerServicePort.findAll()
+                                      .stream()
+                                      .map(customerResourceMapper::toDto)
+                                      .toList();
     return CollectionUtils.isEmpty(response) ?
            noContent().build() : ResponseEntity.ok(response);
   }

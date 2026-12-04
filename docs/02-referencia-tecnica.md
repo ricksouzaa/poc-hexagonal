@@ -27,7 +27,7 @@ Fatos para implementação e integração. Narrativa e limites de produto: [01-v
 poc.hexagonal
 ├── application.core
 │   ├── customer.domain        # Customer (agregado), CustomerId, TaxIdNumber, ZipCode, Address, exceções
-│   ├── customer.application   # CustomerService + ports.in (CustomerUseCases, CustomerCommand) e ports.out
+│   ├── customer.application   # CustomerService + ports.in (CustomerServicePort, CustomerCommand) e ports.out
 │   └── exceptions             # CoreException → NotFound / BusinessRule / Unavailable
 ├── adapters.in.rest           # CustomerResource, DTOs, mapper, RestExceptionHandler
 ├── adapters.out               # persistência JPA, ViaCEP + BrasilAPI (Feign), AddressLocatorAdapter
@@ -109,7 +109,7 @@ Ordem e contratos (detalhes e critérios de fallback: [adr/0001-viacep-e-alterna
 
 ## Configuração útil
 
-- `CustomerConfig`: bean `CustomerUseCases` (o núcleo não tem anotações Spring).
+- `CustomerConfig`: bean `CustomerServicePort` (o núcleo não tem anotações Spring).
 - H2 console: `/h2`
 - `spring.jpa.show-sql=true` (dev)
 
