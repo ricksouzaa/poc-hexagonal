@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
@@ -17,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import poc.hexagonal.application.core.customer.domain.exceptions.AddressNotFoundException;
 import poc.hexagonal.application.core.customer.domain.exceptions.AddressNotInformedException;
+import poc.hexagonal.application.core.customer.domain.exceptions.CustomerNotFoundException;
 import poc.hexagonal.application.core.customer.domain.exceptions.InvalidTaxIdNumberException;
 import poc.hexagonal.application.core.customer.domain.exceptions.InvalidZipCodeException;
 import poc.hexagonal.application.core.customer.domain.Address;
@@ -41,29 +44,29 @@ class CustomerServiceTest {
   void itShouldThrowsInvalidTaxIdNumerExceptionWhenItIsInvalid() {
     Customer customerFirstCase = Customer.builder().build();
 
-    assertThrows(InvalidTaxIdNumberException.class, () -> customerService.save(customerFirstCase));
+    assertThrows(InvalidTaxIdNumberException.class, () -> customerService.register(customerFirstCase));
 
     Customer customerSecondCase = buildInvalidCustomer();
 
-    assertThrows(InvalidTaxIdNumberException.class, () -> customerService.save(customerSecondCase));
+    assertThrows(InvalidTaxIdNumberException.class, () -> customerService.register(customerSecondCase));
   }
 
   @Test
   void itShouldThrowsAddressNotInformedExceptionWhenItIsNull() {
     final Customer customer = buildValidCustomer(null);
 
-    assertThrows(AddressNotInformedException.class, () -> customerService.save(customer));
+    assertThrows(AddressNotInformedException.class, () -> customerService.register(customer));
   }
 
   @Test
   void itShouldThrowsInvalidZipCodeExceptionWhenItIsInvalid() {
     final Customer customerFirstCase = buildValidCustomer(buildInvalidAddressNull());
 
-    assertThrows(InvalidZipCodeException.class, () -> customerService.save(customerFirstCase));
+    assertThrows(InvalidZipCodeException.class, () -> customerService.register(customerFirstCase));
 
     final Customer customerSecondCase = buildValidCustomer(buildInvalidAddress());
 
-    assertThrows(InvalidZipCodeException.class, () -> customerService.save(customerSecondCase));
+    assertThrows(InvalidZipCodeException.class, () -> customerService.register(customerSecondCase));
   }
 
   @Test
@@ -72,7 +75,7 @@ class CustomerServiceTest {
 
     when(addressLocatorPort.findByZipCode(anyString())).thenReturn(Optional.empty());
 
-    assertThrows(AddressNotFoundException.class, () -> customerService.save(customer));
+    assertThrows(AddressNotFoundException.class, () -> customerService.register(customer));
   }
 
 
@@ -83,7 +86,31 @@ class CustomerServiceTest {
     doNothing().when(customerPersistencePort).save(any(Customer.class));
     when(addressLocatorPort.findByZipCode(anyString())).thenReturn(of(customer.getAddress()));
 
-    assertDoesNotThrow(() -> customerService.save(customer));
+    assertDoesNotThrow(() -> customerService.register(customer));
+  }
+
+  @Test
+  void itShouldThrowsCustomerNotFoundExceptionWhenUpdatingUnknownCustomer() {
+    final Customer customer = buildValidCustomer(buildValidAddress());
+
+    when(customerPersistencePort.findById("unknown")).thenReturn(Optional.empty());
+
+    assertThrows(CustomerNotFoundException.class, () -> customerService.update("unknown", customer));
+    verify(customerPersistencePort, never()).save(any(Customer.class));
+  }
+
+  @Test
+  void itShouldKeepTheIdWhenUpdating() {
+    final Customer existing = buildValidCustomer(buildValidAddress());
+    final Customer changes  = buildValidCustomer(buildValidAddress());
+
+    when(customerPersistencePort.findById("id-1")).thenReturn(of(existing));
+    when(addressLocatorPort.findByZipCode(anyString())).thenReturn(of(changes.getAddress()));
+
+    customerService.update("id-1", changes);
+
+    verify(customerPersistencePort).save(changes);
+    org.junit.jupiter.api.Assertions.assertEquals("id-1", changes.getId());
   }
 
   private static Customer buildValidCustomer(Address address) {
