@@ -52,6 +52,12 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
     return problem(ex, SERVICE_UNAVAILABLE, request);
   }
 
+  /** Rede de segurança: qualquer outra exceção do núcleo que não caiu num tratamento específico acima. */
+  @ExceptionHandler(CoreException.class)
+  public ResponseEntity<Object> handleCoreException(CoreException ex, WebRequest request) {
+    return problem(ex, BAD_REQUEST, request);
+  }
+
   @ExceptionHandler(Exception.class)
   public ResponseEntity<Object> handleAllException(Exception ex, WebRequest request) {
     return handleExceptionInternal(ex, null, new HttpHeaders(), INTERNAL_SERVER_ERROR, request);
@@ -63,6 +69,7 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
     return handleExceptionInternal(ex, body, new HttpHeaders(), status, request);
   }
 
+  /** Método auxiliar (não é override): monta o ProblemDetail que os handlers acima repetiriam. */
   private ResponseEntity<Object> problem(CoreException ex, HttpStatus status, WebRequest request) {
     var body = createProblemDetail(ex, status, ex.getMessage(), ex.getClass().getName(), null, request);
     return handleExceptionInternal(ex, body, new HttpHeaders(), status, request);
