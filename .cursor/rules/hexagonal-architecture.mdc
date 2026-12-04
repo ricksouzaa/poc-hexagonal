@@ -9,15 +9,19 @@ Estas regras **não podem ser violadas** em nenhuma implementação neste reposi
 
 ## Regra de dependência
 
-- **Dentro para fora:** `application.core` **não importa** Spring Web, Spring Data, JPA (`jakarta.persistence`), Feign, DTOs REST nem classes de `adapters` ou `infrastructure` (exceto tipos puros do JDK).
-- **Núcleo:** domínio, portas (`ports.in`, `ports.out`), serviços de aplicação e modelos de domínio ficam em `poc.hexagonal.application.core`.
-- **Driving adapters:** HTTP em `adapters.in.rest` — apenas orquestração, validação de entrada (Bean Validation), mapeamento DTO ↔ domínio e tradução de status HTTP. **Sem regra de negócio.**
+- **Dentro para fora:** `core` **não importa** Spring Web, Spring Data, JPA (`jakarta.persistence`), Feign, DTOs REST nem classes de `adapters` ou `infrastructure` (exceto tipos puros do JDK).
+- **Núcleo:** fica em `poc.hexagonal.core`, organizado primeiro por camada e depois por contexto:
+  - `application.<contexto>` — camada de aplicação: serviço (um por contexto, com todos os casos de uso) e portas (`ports.in`, `ports.out`);
+  - `domains.<contexto>` — camada de domínio: modelo, validação e exceções de negócio (não depende de `application`);
+  - `exceptions` — `CoreException` e as categorias `NotFoundException`, `BusinessRuleException`, `UnavailableException`.
+- **Driving adapters:** HTTP em `adapters.in.rest` — apenas validação de entrada (Bean Validation), mapeamento DTO ↔ domínio e tradução para HTTP (o `RestExceptionHandler` também mora aqui). **Sem regra de negócio e sem sequência de caso de uso** (nada de "buscar, ajustar, salvar" no resource).
 - **Driven adapters:** JPA, Feign e integrações em `adapters.out` — implementam portas e mapeiam para o modelo de domínio.
-- **Infraestrutura:** configuração Spring (`@Configuration`, `@Bean`), `RestControllerAdvice`, OpenAPI em `infrastructure`.
+- **Infraestrutura:** configuração Spring (`@Configuration`, `@Bean`) e OpenAPI em `infrastructure`.
+- **Verificação:** `ArchitectureTest` (ArchUnit) quebra o build se a regra de dependência for violada.
 
 ## O que é proibido
 
-- Anotações JPA ou entidades no pacote `application.core`.
+- Anotações JPA ou entidades no pacote `core`.
 - `CustomerResource` (ou qualquer controller) com validação de negócio que deveria estar no serviço de domínio/aplicação.
 - Serviço de aplicação instanciando implementações concretas de adaptadores — só **portas** no construtor.
 - Vazar tipos de API externa (ex.: DTO ViaCEP) para dentro do núcleo — usar apenas `Address` / modelos de domínio atrás de `AddressLocatorPort`.
@@ -25,7 +29,7 @@ Estas regras **não podem ser violadas** em nenhuma implementação neste reposi
 
 ## Ao adicionar funcionalidade
 
-1. Definir ou estender **portas** no `application.core`.
+1. Definir ou estender **portas** no `core`.
 2. Implementar lógica no **serviço** usando apenas portas.
 3. Expor HTTP via **resource** + DTOs em `adapters.in.rest` **ou** novo adapter de entrada se não for REST.
 4. Persistência/clientes HTTP em `adapters.out` com **mapper** para o domínio.

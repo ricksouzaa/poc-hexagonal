@@ -4,12 +4,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import poc.hexagonal.adapters.out.persistence.customer.CustomerRepository;
 import poc.hexagonal.adapters.out.persistence.customer.mappers.CustomerEntityMapper;
-import poc.hexagonal.application.core.domains.customer.models.Customer;
-import poc.hexagonal.application.core.domains.customer.ports.out.CustomerPersistencePort;
+import poc.hexagonal.core.domains.customer.Customer;
+import poc.hexagonal.core.application.customer.ports.out.CustomerPersistencePort;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -39,6 +38,6 @@ public class CustomerPersistenceAdapter implements CustomerPersistencePort {
     return customerRepository.findAll()
                              .stream()
                              .map(customerEntityMapper::toModel)
-                             .collect(Collectors.toList());
+                             .toList();
   }
 }

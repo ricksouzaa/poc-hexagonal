@@ -24,8 +24,8 @@ Objetivo: **o que importa para cada função** e **onde ver no repo**, sem repet
 
 - **Foco:** fronteiras hexagonais e dívidas estruturais.
 - **Coerente:** `CustomerService` só via portas; REST/JPA/Feign na borda; `CustomerConfig`.
-- **Dívidas:** erro HTTP duplo (controller vs `@ControllerAdvice`); resiliência Feign; ADRs ausentes.
-- **Onde:** `application/core/domains/customer/`, `adapters/`, `infrastructure/configs/`. Diagrama: [05-revisao-multidisciplinar.md](05-revisao-multidisciplinar.md).
+- **Dívidas:** resiliência Feign (retry, circuit breaker); unicidade de CPF. Resolvido: erro HTTP centralizado no `RestExceptionHandler`; regra de dependência verificada por `ArchitectureTest`.
+- **Onde:** `core/application/customer/`, `core/domains/customer/`, `adapters/`, `infrastructure/configs/`. Diagrama: [05-revisao-multidisciplinar.md](05-revisao-multidisciplinar.md).
 
 ---
 
@@ -33,7 +33,7 @@ Objetivo: **o que importa para cada função** e **onde ver no repo**, sem repet
 
 - **Foco:** contratos e extensão sem vazar infra para o core.
 - **Contratos:** `CustomerResource` → `CustomerServicePort` → adapters `CustomerPersistenceAdapter`, `AddressLocatorAdapter`, `ViaCepRestClient`.
-- **Boas práticas no repo:** testes do serviço com mocks de portas; MapStruct.
+- **Boas práticas no repo:** testes do serviço com mocks de portas; `Customer` que só nasce válido (builder + `CustomerValidator`); MapStruct usando o builder; `MappersTest`.
 - **Atenção:** 204 em lista vazia; i18n parcial de exceções.
 - **Onde:** [02-referencia-tecnica.md](02-referencia-tecnica.md); `.cursor/rules/hexagonal-architecture.mdc`.
 

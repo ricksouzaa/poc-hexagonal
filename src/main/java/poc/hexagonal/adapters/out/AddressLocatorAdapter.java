@@ -10,8 +10,10 @@ import poc.hexagonal.adapters.out.clients.brasilapi.BrasilApiCepRestClient;
 import poc.hexagonal.adapters.out.clients.brasilapi.mappers.BrasilApiCepMapper;
 import poc.hexagonal.adapters.out.clients.viacep.ViaCepRestClient;
 import poc.hexagonal.adapters.out.clients.viacep.mappers.ViaCepAddressMapper;
-import poc.hexagonal.application.core.domains.customer.models.Address;
-import poc.hexagonal.application.core.domains.customer.ports.out.AddressLocatorPort;
+import poc.hexagonal.core.domains.customer.Address;
+import poc.hexagonal.core.domains.customer.exceptions.AddressLocatorUnavailableException;
+import poc.hexagonal.core.domains.customer.exceptions.AddressNotFoundException;
+import poc.hexagonal.core.application.customer.ports.out.AddressLocatorPort;
 
 @Slf4j
 @Component
@@ -24,17 +26,14 @@ public class AddressLocatorAdapter implements AddressLocatorPort {
   private final BrasilApiCepMapper brasilApiCepMapper;
 
   @Override
-  public Optional<Address> findByZipCode(String zipCode) {
+  public Address findByZipCode(String zipCode) {
     try {
-      Optional<Address> primary = resolveViaCep(zipCode);
-      if (primary.isPresent()) {
-        log.debug("cep_provider=viacep");
-        return primary;
-      }
-      return Optional.empty();
+      var address = resolveViaCep(zipCode).orElseThrow(AddressNotFoundException::new);
+      log.debug("cep_provider=viacep");
+      return address;
     } catch (FeignException ex) {
       if (!isTechnicalFailure(ex)) {
-        return Optional.empty();
+        throw new AddressNotFoundException();
       }
       if (ex instanceof RetryableException) {
         log.debug("cep_fallback from=viacep to=brasilapi retryable");
@@ -49,31 +48,24 @@ public class AddressLocatorAdapter implements AddressLocatorPort {
     return viaCepRestClient.find(zipCode)
         .filter(r -> !Boolean.TRUE.equals(r.getErro()))
         .filter(r -> r.getZipCode() != null)
-        .map(viaCepAddressMapper::toModel)
-        .map(this::normalizeZipDigits);
+        .map(viaCepAddressMapper::toModel);
   }
 
-  private Optional<Address> resolveBrasilApi(String zipCode) {
+  private Address resolveBrasilApi(String zipCode) {
     try {
-      Optional<Address> out = brasilApiCepRestClient.findByCep(zipCode)
+      var address = brasilApiCepRestClient.findByCep(zipCode)
           .filter(r -> r.getCep() != null)
           .map(brasilApiCepMapper::toModel)
-          .map(this::normalizeZipDigits);
-      if (out.isPresent()) {
-        log.debug("cep_provider=brasilapi");
-      }
-      return out;
+          .orElseThrow(AddressNotFoundException::new);
+      log.debug("cep_provider=brasilapi");
+      return address;
     } catch (FeignException ex) {
       log.debug("cep_provider=brasilapi failed: {}", ex.getMessage());
-      return Optional.empty();
+      if (isTechnicalFailure(ex)) {
+        throw new AddressLocatorUnavailableException();
+      }
+      throw new AddressNotFoundException();
     }
-  }
-
-  private Address normalizeZipDigits(Address address) {
-    if (address.getZipCode() != null) {
-      address.setZipCode(address.getZipCode().replaceAll("\\D", ""));
-    }
-    return address;
   }
 
   /** Falhas que justificam a segunda API (ADR 0001). 4xx de cliente exceto 429/403 não acionam fallback. */

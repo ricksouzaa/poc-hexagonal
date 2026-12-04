@@ -15,20 +15,18 @@ import org.springframework.web.bind.annotation.RestController;
 import poc.hexagonal.adapters.in.rest.customer.dtos.request.CustomerRequest;
 import poc.hexagonal.adapters.in.rest.customer.dtos.response.CustomerResponse;
 import poc.hexagonal.adapters.in.rest.customer.mappers.CustomerResourceMapper;
-import poc.hexagonal.application.core.domains.customer.exceptions.AddressNotFoundException;
-import poc.hexagonal.application.core.domains.customer.exceptions.AddressNotInformedException;
-import poc.hexagonal.application.core.domains.customer.exceptions.CustomerNotFoundException;
-import poc.hexagonal.application.core.domains.customer.exceptions.InvalidTaxIdNumberException;
-import poc.hexagonal.application.core.domains.customer.exceptions.InvalidZipCodeException;
-import poc.hexagonal.application.core.domains.customer.ports.in.CustomerServicePort;
+import poc.hexagonal.core.application.customer.ports.in.CustomerServicePort;
 
 import java.util.List;
 
-import static org.springframework.http.HttpStatus.CREATED;
+import static org.springframework.http.ResponseEntity.created;
 import static org.springframework.http.ResponseEntity.noContent;
-import static org.springframework.http.ResponseEntity.notFound;
-import static org.springframework.http.ResponseEntity.status;
+import static org.springframework.web.servlet.support.ServletUriComponentsBuilder.fromCurrentRequest;
 
+/**
+ * Adapter de entrada REST. Só traduz HTTP para chamadas da porta e de volta.
+ * Erros do núcleo são convertidos em status HTTP no {@code RestExceptionHandler}.
+ */
 @RestController
 @RequestMapping("/customers")
 @RequiredArgsConstructor
@@ -38,45 +36,29 @@ class CustomerResource {
   private final CustomerResourceMapper customerResourceMapper;
 
   @PostMapping
-  ResponseEntity<Void> create(@RequestBody @Valid CustomerRequest customerRequest)
-      throws AddressNotInformedException, AddressNotFoundException, InvalidZipCodeException, InvalidTaxIdNumberException {
+  ResponseEntity<Void> create(@RequestBody @Valid CustomerRequest customerRequest) {
     var customer = customerResourceMapper.toModel(customerRequest);
-    customerServicePort.save(customer);
-    return status(CREATED).build();
+    customerServicePort.register(customer);
+    var location = fromCurrentRequest().path("/{id}").buildAndExpand(customer.getId()).toUri();
+    return created(location).build();
   }
 
   @PutMapping("/{id}")
-  ResponseEntity<Void> update(@PathVariable String id, @RequestBody @Valid CustomerRequest customerRequest)
-      throws AddressNotInformedException, AddressNotFoundException, InvalidZipCodeException, InvalidTaxIdNumberException {
-    try {
-      customerServicePort.findById(id);
-      var customer = customerResourceMapper.toModel(customerRequest);
-      customer.setId(id);
-      customerServicePort.save(customer);
-      return noContent().build();
-    } catch (CustomerNotFoundException e) {
-      return notFound().build();
-    }
+  ResponseEntity<Void> update(@PathVariable String id, @RequestBody @Valid CustomerRequest customerRequest) {
+    customerServicePort.update(id, customerResourceMapper.toModel(customerRequest));
+    return noContent().build();
   }
 
   @DeleteMapping("/{id}")
   ResponseEntity<Void> deleteById(@PathVariable String id) {
-    try {
-      customerServicePort.delete(id);
-      return noContent().build();
-    } catch (CustomerNotFoundException e) {
-      return notFound().build();
-    }
+    customerServicePort.delete(id);
+    return noContent().build();
   }
 
   @GetMapping("/{id}")
   ResponseEntity<CustomerResponse> findById(@PathVariable String id) {
-    try {
-      var customer = customerServicePort.findById(id);
-      return ResponseEntity.ok(customerResourceMapper.toDto(customer));
-    } catch (CustomerNotFoundException e) {
-      return notFound().build();
-    }
+    var customer = customerServicePort.findById(id);
+    return ResponseEntity.ok(customerResourceMapper.toDto(customer));
   }
 
   @GetMapping
