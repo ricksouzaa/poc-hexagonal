@@ -3,9 +3,13 @@ package poc.hexagonal.application.core.customer.application;
 import lombok.RequiredArgsConstructor;
 import poc.hexagonal.application.core.customer.application.ports.in.CustomerUseCases;
 import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorPort;
+import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.Found;
+import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.NotFound;
+import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.Unavailable;
 import poc.hexagonal.application.core.customer.application.ports.out.CustomerPersistencePort;
 import poc.hexagonal.application.core.customer.domain.Address;
 import poc.hexagonal.application.core.customer.domain.Customer;
+import poc.hexagonal.application.core.customer.domain.exceptions.AddressLookupUnavailableException;
 import poc.hexagonal.application.core.customer.domain.exceptions.AddressNotFoundException;
 import poc.hexagonal.application.core.customer.domain.exceptions.AddressNotInformedException;
 import poc.hexagonal.application.core.customer.domain.exceptions.CustomerNotFoundException;
@@ -42,8 +46,11 @@ public class CustomerService implements CustomerUseCases {
   private void locateAddress(Customer customer) {
     validateAddress(customer.getAddress());
 
-    var address = addressLocatorPort.findByZipCode(customer.getAddress().getZipCode())
-                                    .orElseThrow(AddressNotFoundException::new);
+    var address = switch (addressLocatorPort.findByZipCode(customer.getAddress().getZipCode())) {
+      case Found found             -> found.address();
+      case NotFound notFound       -> throw new AddressNotFoundException();
+      case Unavailable unavailable -> throw new AddressLookupUnavailableException();
+    };
 
     customer.setAddress(address);
   }

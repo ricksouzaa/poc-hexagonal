@@ -12,6 +12,10 @@ import poc.hexagonal.adapters.out.clients.viacep.ViaCepRestClient;
 import poc.hexagonal.adapters.out.clients.viacep.mappers.ViaCepAddressMapper;
 import poc.hexagonal.application.core.customer.domain.Address;
 import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorPort;
+import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult;
+import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.Found;
+import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.NotFound;
+import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.Unavailable;
 
 @Slf4j
 @Component
@@ -24,17 +28,17 @@ public class AddressLocatorAdapter implements AddressLocatorPort {
   private final BrasilApiCepMapper brasilApiCepMapper;
 
   @Override
-  public Optional<Address> findByZipCode(String zipCode) {
+  public AddressLocatorResult findByZipCode(String zipCode) {
     try {
       Optional<Address> primary = resolveViaCep(zipCode);
       if (primary.isPresent()) {
         log.debug("cep_provider=viacep");
-        return primary;
+        return new Found(primary.get());
       }
-      return Optional.empty();
+      return new NotFound();
     } catch (FeignException ex) {
       if (!isTechnicalFailure(ex)) {
-        return Optional.empty();
+        return new NotFound();
       }
       if (ex instanceof RetryableException) {
         log.debug("cep_fallback from=viacep to=brasilapi retryable");
@@ -53,7 +57,7 @@ public class AddressLocatorAdapter implements AddressLocatorPort {
         .map(this::normalizeZipDigits);
   }
 
-  private Optional<Address> resolveBrasilApi(String zipCode) {
+  private AddressLocatorResult resolveBrasilApi(String zipCode) {
     try {
       Optional<Address> out = brasilApiCepRestClient.findByCep(zipCode)
           .filter(r -> r.getCep() != null)
@@ -61,11 +65,12 @@ public class AddressLocatorAdapter implements AddressLocatorPort {
           .map(this::normalizeZipDigits);
       if (out.isPresent()) {
         log.debug("cep_provider=brasilapi");
+        return new Found(out.get());
       }
-      return out;
+      return new NotFound();
     } catch (FeignException ex) {
       log.debug("cep_provider=brasilapi failed: {}", ex.getMessage());
-      return Optional.empty();
+      return isTechnicalFailure(ex) ? new Unavailable() : new NotFound();
     }
   }
 

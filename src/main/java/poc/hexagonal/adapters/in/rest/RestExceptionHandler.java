@@ -18,12 +18,14 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import poc.hexagonal.application.core.exceptions.BusinessRuleException;
 import poc.hexagonal.application.core.exceptions.CoreException;
 import poc.hexagonal.application.core.exceptions.NotFoundException;
+import poc.hexagonal.application.core.exceptions.UnavailableException;
 
 import java.util.List;
 
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
+import static org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE;
 
 /**
  * Único ponto onde exceções do núcleo viram status HTTP. Mora no adapter REST porque
@@ -43,6 +45,11 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
   @ExceptionHandler(BusinessRuleException.class)
   public ResponseEntity<Object> handleBusinessRule(BusinessRuleException ex, WebRequest request) {
     return problem(ex, BAD_REQUEST, request);
+  }
+
+  @ExceptionHandler(UnavailableException.class)
+  public ResponseEntity<Object> handleUnavailable(UnavailableException ex, WebRequest request) {
+    return problem(ex, SERVICE_UNAVAILABLE, request);
   }
 
   @ExceptionHandler(Exception.class)

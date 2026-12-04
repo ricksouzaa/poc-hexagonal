@@ -17,6 +17,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import poc.hexagonal.application.core.customer.domain.exceptions.AddressLookupUnavailableException;
 import poc.hexagonal.application.core.customer.domain.exceptions.AddressNotFoundException;
 import poc.hexagonal.application.core.customer.domain.exceptions.AddressNotInformedException;
 import poc.hexagonal.application.core.customer.domain.exceptions.CustomerNotFoundException;
@@ -25,6 +26,9 @@ import poc.hexagonal.application.core.customer.domain.exceptions.InvalidZipCodeE
 import poc.hexagonal.application.core.customer.domain.Address;
 import poc.hexagonal.application.core.customer.domain.Customer;
 import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorPort;
+import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.Found;
+import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.NotFound;
+import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.Unavailable;
 import poc.hexagonal.application.core.customer.application.ports.out.CustomerPersistencePort;
 
 @ExtendWith(MockitoExtension.class)
@@ -73,7 +77,7 @@ class CustomerServiceTest {
   void itShouldThrowsAddressNotFoundExceptionWhenItIsNotFound() {
     final Customer customer = buildValidCustomer(buildValidAddress());
 
-    when(addressLocatorPort.findByZipCode(anyString())).thenReturn(Optional.empty());
+    when(addressLocatorPort.findByZipCode(anyString())).thenReturn(new NotFound());
 
     assertThrows(AddressNotFoundException.class, () -> customerService.register(customer));
   }
@@ -84,9 +88,19 @@ class CustomerServiceTest {
     final Customer customer = buildValidCustomer(buildValidAddress());
 
     doNothing().when(customerPersistencePort).save(any(Customer.class));
-    when(addressLocatorPort.findByZipCode(anyString())).thenReturn(of(customer.getAddress()));
+    when(addressLocatorPort.findByZipCode(anyString())).thenReturn(new Found(customer.getAddress()));
 
     assertDoesNotThrow(() -> customerService.register(customer));
+  }
+
+  @Test
+  void itShouldThrowsAddressLookupUnavailableExceptionWhenLookupIsDown() {
+    final Customer customer = buildValidCustomer(buildValidAddress());
+
+    when(addressLocatorPort.findByZipCode(anyString())).thenReturn(new Unavailable());
+
+    assertThrows(AddressLookupUnavailableException.class, () -> customerService.register(customer));
+    verify(customerPersistencePort, never()).save(any(Customer.class));
   }
 
   @Test
@@ -105,7 +119,7 @@ class CustomerServiceTest {
     final Customer changes  = buildValidCustomer(buildValidAddress());
 
     when(customerPersistencePort.findById("id-1")).thenReturn(of(existing));
-    when(addressLocatorPort.findByZipCode(anyString())).thenReturn(of(changes.getAddress()));
+    when(addressLocatorPort.findByZipCode(anyString())).thenReturn(new Found(changes.getAddress()));
 
     customerService.update("id-1", changes);
 
