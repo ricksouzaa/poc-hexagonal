@@ -15,7 +15,7 @@ Fatos para implementação e integração. Narrativa e limites de produto: [01-v
 | Banco (padrão) | H2 em memória `jdbc:h2:mem:hexagonal` |
 | OpenAPI | Springdoc **3.0.3** |
 | Validação | Jakarta Validation |
-| MapStruct | **1.6.3** + Lombok — `@Mapper(componentModel = "spring")`; no Maven, ordem dos annotation processors: **Lombok → lombok-mapstruct-binding → mapstruct-processor**. Conversões Value Object ↔ String declaradas nas próprias anotações (`source = "taxIdNumber.value"` / `target = "taxIdNumber.value"`); para montar `Customer`, o MapStruct usa o builder do domínio |
+| MapStruct | **1.6.3** + Lombok — `@Mapper(componentModel = "spring")`; no Maven, ordem dos annotation processors: **Lombok → lombok-mapstruct-binding → mapstruct-processor**. Os mappers são só `toModel`/`toDto`; para montar o `Customer`, o MapStruct usa o builder do domínio, então o `build()` valida |
 | Lombok | Só nos adapters e na infraestrutura; o núcleo não usa |
 | ArchUnit | **1.3.0** (test) — `ArchitectureTest` garante a regra de dependência |
 
@@ -26,7 +26,7 @@ Fatos para implementação e integração. Narrativa e limites de produto: [01-v
 ```
 poc.hexagonal
 ├── application.core
-│   ├── customer.domain        # Customer (agregado), CustomerId, TaxIdNumber, ZipCode, Address, exceções
+│   ├── customer.domain        # Customer (com builder que valida), Address, CustomerValidator, exceções
 │   ├── customer.application   # CustomerService + ports.in (CustomerServicePort) e ports.out
 │   └── exceptions             # CoreException → NotFound / BusinessRule / Unavailable
 ├── adapters.in.rest           # CustomerResource, DTOs, mapper, RestExceptionHandler
@@ -38,9 +38,9 @@ poc.hexagonal
 
 ## Regras no domínio
 
-- `TaxIdNumber` (CPF): normaliza para dígitos, exige 11 e valida os dígitos verificadores (DTO continua com `@Size(11)`).
-- `ZipCode` (CEP): normaliza para dígitos e exige 8.
-- `Customer`: imutável; só nasce por `Customer.builder()...build()`, e o `build()` valida nome, CPF e endereço e gera o `CustomerId` quando não informado. Alteração = `toBuilder()...build()` (mesmo id). A persistência reconstrói pelo builder passando o id.
+- CPF: normalizado para dígitos, 11 dígitos e dígitos verificadores válidos (`CustomerValidator`, chamado no `build()`; DTO continua com `@Size(11)`).
+- CEP: normalizado para dígitos e com 8 dígitos (`CustomerValidator`, chamado no construtor do `Address`).
+- `Customer`: imutável; só nasce por `Customer.builder()...build()`, e o `build()` valida nome, CPF e endereço e gera o id (UUID) quando não informado. Alteração = `toBuilder()...build()` (mesmo id). A persistência reconstrói pelo builder passando o id.
 - `CustomerService` (um serviço com todos os casos de uso) orquestra: no `register` e no `update`, o endereço vem de `AddressLocatorPort` (ViaCEP primário; BrasilAPI v1 só em falha técnica — ver seção CEP abaixo).
 
 ---
@@ -117,7 +117,8 @@ Ordem e contratos (detalhes e critérios de fallback: [adr/0001-viacep-e-alterna
 
 ## Testes
 
-- `CustomerTest` — regras do domínio e Value Objects, sem mock  
+- `CustomerTest` — regras do domínio, sem mock  
+- `MappersTest` — ida e volta dos mappers MapStruct  
 - `CustomerServiceTest` — unitário, portas mockadas  
 - `ArchitectureTest` — ArchUnit, regra de dependência do hexágono  
 - `AddressLocatorAdapterTest` — unitário, ViaCEP + BrasilAPI mockados (fallback e não-fallback)  

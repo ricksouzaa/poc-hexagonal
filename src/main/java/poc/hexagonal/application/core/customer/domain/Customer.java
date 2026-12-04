@@ -2,25 +2,25 @@ package poc.hexagonal.application.core.customer.domain;
 
 import poc.hexagonal.application.core.customer.domain.exceptions.AddressNotInformedException;
 import poc.hexagonal.application.core.customer.domain.exceptions.InvalidCustomerNameException;
-import poc.hexagonal.application.core.customer.domain.exceptions.InvalidTaxIdNumberException;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 /**
- * Raiz do agregado Customer. Imutável: só nasce pelo {@link Builder}, cujo {@code build()}
- * valida as invariantes. Atualizar é gerar uma nova instância com {@link #toBuilder()}.
+ * Modelo de domínio do cliente. Imutável: só nasce pelo {@link Builder}, e o {@code build()}
+ * valida todos os atributos. Atualizar é gerar uma nova instância com {@link #toBuilder()}.
  */
 public final class Customer {
 
-  private final CustomerId  id;
-  private final String      name;
-  private final TaxIdNumber taxIdNumber;
-  private final LocalDate   birthday;
-  private final Address     address;
+  private final String    id;
+  private final String    name;
+  private final String    taxIdNumber;
+  private final LocalDate birthday;
+  private final Address   address;
 
   private Customer(Builder builder) {
     this.id = builder.id;
-    this.name = builder.name.strip();
+    this.name = builder.name;
     this.taxIdNumber = builder.taxIdNumber;
     this.birthday = builder.birthday;
     this.address = builder.address;
@@ -40,7 +40,7 @@ public final class Customer {
         .address(address);
   }
 
-  public CustomerId getId() {
+  public String getId() {
     return id;
   }
 
@@ -48,7 +48,7 @@ public final class Customer {
     return name;
   }
 
-  public TaxIdNumber getTaxIdNumber() {
+  public String getTaxIdNumber() {
     return taxIdNumber;
   }
 
@@ -62,17 +62,17 @@ public final class Customer {
 
   public static final class Builder {
 
-    private CustomerId  id;
-    private String      name;
-    private TaxIdNumber taxIdNumber;
-    private LocalDate   birthday;
-    private Address     address;
+    private String    id;
+    private String    name;
+    private String    taxIdNumber;
+    private LocalDate birthday;
+    private Address   address;
 
     private Builder() {
     }
 
-    /** Só para reconstruir um cliente existente (persistência). Sem id, o build gera um novo. */
-    public Builder id(CustomerId id) {
+    /** Sem id, o build() gera um novo (cadastro). Com id, reconstrói um cliente existente. */
+    public Builder id(String id) {
       this.id = id;
       return this;
     }
@@ -82,7 +82,7 @@ public final class Customer {
       return this;
     }
 
-    public Builder taxIdNumber(TaxIdNumber taxIdNumber) {
+    public Builder taxIdNumber(String taxIdNumber) {
       this.taxIdNumber = taxIdNumber;
       return this;
     }
@@ -97,19 +97,18 @@ public final class Customer {
       return this;
     }
 
-    /** Valida tudo de uma vez: se o build termina, o Customer é válido. */
+    /** Valida os atributos crus de uma vez: se o build termina, o Customer é válido. */
     public Customer build() {
       if (name == null || name.isBlank()) {
         throw new InvalidCustomerNameException();
       }
-      if (taxIdNumber == null) {
-        throw new InvalidTaxIdNumberException();
-      }
+      name = name.strip();
+      taxIdNumber = CustomerValidator.taxIdNumber(taxIdNumber);
       if (address == null) {
         throw new AddressNotInformedException();
       }
       if (id == null) {
-        id = CustomerId.generate();
+        id = UUID.randomUUID().toString();
       }
       return new Customer(this);
     }

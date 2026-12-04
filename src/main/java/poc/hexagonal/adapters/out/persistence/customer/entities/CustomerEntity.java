@@ -18,7 +18,7 @@ import java.time.LocalDate;
 @DynamicUpdate
 public class CustomerEntity {
 
-  /** Atribuído pelo domínio (CustomerId), não gerado pelo banco. */
+  /** Atribuído pelo domínio (gerado no build() do Customer), não pelo banco. */
   @Id
   private String            id;
   private String            name;

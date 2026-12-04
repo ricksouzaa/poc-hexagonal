@@ -8,7 +8,7 @@ import poc.hexagonal.application.core.customer.domain.Address;
 @Mapper(componentModel = "spring")
 public interface BrasilApiCepMapper {
 
-  @Mapping(target = "zipCode.value", source = "cep")
+  @Mapping(target = "zipCode", source = "cep")
   @Mapping(target = "district", source = "neighborhood")
   @Mapping(target = "complement", constant = "")
   Address toModel(BrasilApiCepResponse response);

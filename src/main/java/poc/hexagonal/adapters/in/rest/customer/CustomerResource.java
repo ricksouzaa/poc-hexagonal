@@ -16,7 +16,6 @@ import poc.hexagonal.adapters.in.rest.customer.dtos.request.CustomerRequest;
 import poc.hexagonal.adapters.in.rest.customer.dtos.response.CustomerResponse;
 import poc.hexagonal.adapters.in.rest.customer.mappers.CustomerResourceMapper;
 import poc.hexagonal.application.core.customer.application.ports.in.CustomerServicePort;
-import poc.hexagonal.application.core.customer.domain.CustomerId;
 
 import java.util.List;
 
@@ -40,25 +39,25 @@ class CustomerResource {
   ResponseEntity<Void> create(@RequestBody @Valid CustomerRequest customerRequest) {
     var customer = customerResourceMapper.toModel(customerRequest);
     customerServicePort.register(customer);
-    var location = fromCurrentRequest().path("/{id}").buildAndExpand(customer.getId().value()).toUri();
+    var location = fromCurrentRequest().path("/{id}").buildAndExpand(customer.getId()).toUri();
     return created(location).build();
   }
 
   @PutMapping("/{id}")
   ResponseEntity<Void> update(@PathVariable String id, @RequestBody @Valid CustomerRequest customerRequest) {
-    customerServicePort.update(new CustomerId(id), customerResourceMapper.toModel(customerRequest));
+    customerServicePort.update(id, customerResourceMapper.toModel(customerRequest));
     return noContent().build();
   }
 
   @DeleteMapping("/{id}")
   ResponseEntity<Void> deleteById(@PathVariable String id) {
-    customerServicePort.delete(new CustomerId(id));
+    customerServicePort.delete(id);
     return noContent().build();
   }
 
   @GetMapping("/{id}")
   ResponseEntity<CustomerResponse> findById(@PathVariable String id) {
-    var customer = customerServicePort.findById(new CustomerId(id));
+    var customer = customerServicePort.findById(id);
     return ResponseEntity.ok(customerResourceMapper.toDto(customer));
   }
 

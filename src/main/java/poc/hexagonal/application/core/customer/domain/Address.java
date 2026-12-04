@@ -1,9 +1,7 @@
 package poc.hexagonal.application.core.customer.domain;
 
-import poc.hexagonal.application.core.customer.domain.exceptions.AddressNotInformedException;
-
-/** Value Object: sem identidade própria, imutável, igual quando os valores são iguais. */
-public record Address(ZipCode zipCode,
+/** Imutável. O CEP é validado e normalizado para só dígitos ao criar o endereço. */
+public record Address(String zipCode,
                       String street,
                       String complement,
                       String district,
@@ -11,8 +9,6 @@ public record Address(ZipCode zipCode,
                       String state) {
 
   public Address {
-    if (zipCode == null) {
-      throw new AddressNotInformedException();
-    }
+    zipCode = CustomerValidator.zipCode(zipCode);
   }
 }

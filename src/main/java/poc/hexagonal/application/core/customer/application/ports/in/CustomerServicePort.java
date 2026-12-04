@@ -1,7 +1,6 @@
 package poc.hexagonal.application.core.customer.application.ports.in;
 
 import poc.hexagonal.application.core.customer.domain.Customer;
-import poc.hexagonal.application.core.customer.domain.CustomerId;
 
 import java.util.List;
 
@@ -10,11 +9,11 @@ public interface CustomerServicePort {
 
   void register(Customer customer);
 
-  void update(CustomerId id, Customer customer);
+  void update(String id, Customer customer);
 
-  void delete(CustomerId id);
+  void delete(String id);
 
-  Customer findById(CustomerId id);
+  Customer findById(String id);
 
   List<Customer> findAll();
 

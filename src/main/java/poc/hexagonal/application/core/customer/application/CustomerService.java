@@ -8,7 +8,6 @@ import poc.hexagonal.application.core.customer.application.ports.out.AddressLoca
 import poc.hexagonal.application.core.customer.application.ports.out.CustomerPersistencePort;
 import poc.hexagonal.application.core.customer.domain.Address;
 import poc.hexagonal.application.core.customer.domain.Customer;
-import poc.hexagonal.application.core.customer.domain.CustomerId;
 import poc.hexagonal.application.core.customer.domain.exceptions.AddressLocatorUnavailableException;
 import poc.hexagonal.application.core.customer.domain.exceptions.AddressNotFoundException;
 import poc.hexagonal.application.core.customer.domain.exceptions.CustomerNotFoundException;
@@ -38,13 +37,12 @@ public class CustomerService implements CustomerServicePort {
   }
 
   @Override
-  public void update(CustomerId id, Customer customer) {
-    var updated = findById(id).toBuilder()
-                              .name(customer.getName())
-                              .taxIdNumber(customer.getTaxIdNumber())
-                              .birthday(customer.getBirthday())
-                              .address(locateAddress(customer.getAddress()))
-                              .build();
+  public void update(String id, Customer customer) {
+    findById(id);
+    var updated = customer.toBuilder()
+                          .id(id)
+                          .address(locateAddress(customer.getAddress()))
+                          .build();
     customerPersistencePort.save(updated);
   }
 
@@ -58,13 +56,13 @@ public class CustomerService implements CustomerServicePort {
   }
 
   @Override
-  public void delete(CustomerId id) {
+  public void delete(String id) {
     findById(id);
     customerPersistencePort.delete(id);
   }
 
   @Override
-  public Customer findById(CustomerId id) {
+  public Customer findById(String id) {
     return customerPersistencePort.findById(id)
                                   .orElseThrow(CustomerNotFoundException::new);
   }

@@ -9,7 +9,7 @@ Análise do **modelo físico** das entidades JPA, **riscos** (app vs schema) e s
 ```mermaid
 erDiagram
   CUSTOMER {
-    string id PK "gerado pelo domínio (CustomerId)"
+    string id PK "gerado pelo domínio (build do Customer)"
     string name
     date birthday
     string tax_id_number
@@ -22,7 +22,7 @@ erDiagram
   }
 ```
 
-O endereço é um **Value Object** no domínio e é persistido como **`@Embedded`** (`AddressEmbeddable`): as colunas ficam na própria tabela `customer`, sem tabela `address`, sem FK e sem linhas órfãs a cada atualização. Até a refatoração do PR #2, era `@ManyToOne` com `CascadeType.ALL` para uma entidade `address` com `@Id` próprio.
+O endereço não tem identidade própria no domínio (é um record imutável) e é persistido como **`@Embedded`** (`AddressEmbeddable`): as colunas ficam na própria tabela `customer`, sem tabela `address`, sem FK e sem linhas órfãs a cada atualização. Até a refatoração do PR #2, era `@ManyToOne` com `CascadeType.ALL` para uma entidade `address` com `@Id` próprio.
 
 ---
 

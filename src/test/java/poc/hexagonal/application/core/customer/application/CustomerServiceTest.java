@@ -13,9 +13,6 @@ import poc.hexagonal.application.core.customer.application.ports.out.AddressLoca
 import poc.hexagonal.application.core.customer.application.ports.out.CustomerPersistencePort;
 import poc.hexagonal.application.core.customer.domain.Address;
 import poc.hexagonal.application.core.customer.domain.Customer;
-import poc.hexagonal.application.core.customer.domain.CustomerId;
-import poc.hexagonal.application.core.customer.domain.TaxIdNumber;
-import poc.hexagonal.application.core.customer.domain.ZipCode;
 import poc.hexagonal.application.core.customer.domain.exceptions.AddressLocatorUnavailableException;
 import poc.hexagonal.application.core.customer.domain.exceptions.AddressNotFoundException;
 import poc.hexagonal.application.core.customer.domain.exceptions.CustomerNotFoundException;
@@ -36,7 +33,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class CustomerServiceTest {
 
-  private static final ZipCode CEP = new ZipCode("01310100");
+  private static final String CEP = "01310100";
 
   @Mock
   private CustomerPersistencePort customerPersistencePort;
@@ -78,15 +75,14 @@ class CustomerServiceTest {
 
   @Test
   void itShouldThrowsCustomerNotFoundExceptionWhenUpdatingUnknownCustomer() {
-    var unknown = new CustomerId("unknown");
-    when(customerPersistencePort.findById(unknown)).thenReturn(Optional.empty());
+    when(customerPersistencePort.findById("unknown")).thenReturn(Optional.empty());
 
-    assertThrows(CustomerNotFoundException.class, () -> customerService.update(unknown, customerFromRequest("Maria")));
+    assertThrows(CustomerNotFoundException.class, () -> customerService.update("unknown", customerFromRequest("Maria")));
     verify(customerPersistencePort, never()).save(any(Customer.class));
   }
 
   @Test
-  void itShouldKeepTheStoredIdWhenUpdating() {
+  void itShouldUpdateKeepingThePathIdAndTheLocatedAddress() {
     var stored = customerFromRequest("Maria").toBuilder().address(fullAddress()).build();
     when(customerPersistencePort.findById(stored.getId())).thenReturn(Optional.of(stored));
     when(addressLocatorPort.findByZipCode(CEP)).thenReturn(new Found(fullAddress()));
@@ -97,13 +93,14 @@ class CustomerServiceTest {
     verify(customerPersistencePort).save(saved.capture());
     assertEquals(stored.getId(), saved.getValue().getId());
     assertEquals("Maria Silva", saved.getValue().getName());
+    assertEquals("Av. Paulista", saved.getValue().getAddress().street());
   }
 
   /** Como o mapper REST entrega: endereço só com o CEP. */
   private static Customer customerFromRequest(String name) {
     return Customer.builder()
                    .name(name)
-                   .taxIdNumber(new TaxIdNumber("52998224725"))
+                   .taxIdNumber("52998224725")
                    .address(new Address(CEP, null, null, null, null, null))
                    .build();
   }

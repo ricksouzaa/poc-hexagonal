@@ -11,7 +11,6 @@ import poc.hexagonal.adapters.out.clients.brasilapi.mappers.BrasilApiCepMapper;
 import poc.hexagonal.adapters.out.clients.viacep.ViaCepRestClient;
 import poc.hexagonal.adapters.out.clients.viacep.mappers.ViaCepAddressMapper;
 import poc.hexagonal.application.core.customer.domain.Address;
-import poc.hexagonal.application.core.customer.domain.ZipCode;
 import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorPort;
 import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult;
 import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.Found;
@@ -29,9 +28,9 @@ public class AddressLocatorAdapter implements AddressLocatorPort {
   private final BrasilApiCepMapper brasilApiCepMapper;
 
   @Override
-  public AddressLocatorResult findByZipCode(ZipCode zipCode) {
+  public AddressLocatorResult findByZipCode(String zipCode) {
     try {
-      Optional<Address> primary = resolveViaCep(zipCode.value());
+      Optional<Address> primary = resolveViaCep(zipCode);
       if (primary.isPresent()) {
         log.debug("cep_provider=viacep");
         return new Found(primary.get());
@@ -46,7 +45,7 @@ public class AddressLocatorAdapter implements AddressLocatorPort {
       } else {
         log.debug("cep_fallback from=viacep to=brasilapi http_status={}", ex.status());
       }
-      return resolveBrasilApi(zipCode.value());
+      return resolveBrasilApi(zipCode);
     }
   }
 

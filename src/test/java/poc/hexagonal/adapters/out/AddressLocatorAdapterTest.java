@@ -33,7 +33,6 @@ import poc.hexagonal.application.core.customer.application.ports.out.AddressLoca
 import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.NotFound;
 import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.Unavailable;
 import poc.hexagonal.application.core.customer.domain.Address;
-import poc.hexagonal.application.core.customer.domain.ZipCode;
 
 @ExtendWith(MockitoExtension.class)
 class AddressLocatorAdapterTest {
@@ -53,7 +52,7 @@ class AddressLocatorAdapterTest {
   @InjectMocks
   private AddressLocatorAdapter adapter;
 
-  private static final ZipCode ZIP = new ZipCode("01310100");
+  private static final String ZIP = "01310100";
 
   private ViaCepAddressResponse viaOk;
   private Address mappedVia;
@@ -63,7 +62,7 @@ class AddressLocatorAdapterTest {
     viaOk = new ViaCepAddressResponse();
     viaOk.setZipCode("01310-100");
     viaOk.setErro(false);
-    mappedVia = new Address(new ZipCode("01310-100"), "Rua X", "", "Bela Vista", "São Paulo", "SP");
+    mappedVia = new Address("01310-100", "Rua X", "", "Bela Vista", "São Paulo", "SP");
   }
 
   @Test
@@ -74,7 +73,7 @@ class AddressLocatorAdapterTest {
     AddressLocatorResult result = adapter.findByZipCode(ZIP);
 
     Found found = assertInstanceOf(Found.class, result);
-    assertEquals("01310100", found.address().zipCode().value());
+    assertEquals("01310100", found.address().zipCode());
     verify(brasilApiCepRestClient, never()).findByCep(anyString());
   }
 
@@ -84,7 +83,7 @@ class AddressLocatorAdapterTest {
     erro.setErro(true);
     when(viaCepRestClient.find("00000000")).thenReturn(Optional.of(erro));
 
-    AddressLocatorResult result = adapter.findByZipCode(new ZipCode("00000000"));
+    AddressLocatorResult result = adapter.findByZipCode("00000000");
 
     assertInstanceOf(NotFound.class, result);
     verify(brasilApiCepRestClient, never()).findByCep(anyString());
@@ -99,14 +98,14 @@ class AddressLocatorAdapterTest {
     br.setCity("São Paulo");
     br.setState("SP");
     br.setNeighborhood("Bela Vista");
-    Address mappedBr = new Address(new ZipCode("01310100"), "Rua Y", "", "Bela Vista", "São Paulo", "SP");
+    Address mappedBr = new Address("01310100", "Rua Y", "", "Bela Vista", "São Paulo", "SP");
     when(brasilApiCepRestClient.findByCep("01310100")).thenReturn(Optional.of(br));
     when(brasilApiCepMapper.toModel(br)).thenReturn(mappedBr);
 
     AddressLocatorResult result = adapter.findByZipCode(ZIP);
 
     Found found = assertInstanceOf(Found.class, result);
-    assertEquals("01310100", found.address().zipCode().value());
+    assertEquals("01310100", found.address().zipCode());
     verify(brasilApiCepRestClient).findByCep("01310100");
   }
 

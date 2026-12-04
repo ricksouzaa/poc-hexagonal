@@ -13,39 +13,31 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 /** Regras do domínio testadas sem mock nenhum: só objetos. */
 class CustomerTest {
 
-  private static final TaxIdNumber CPF     = new TaxIdNumber("529.982.247-25");
-  private static final Address     ADDRESS = new Address(new ZipCode("01310-100"), "Av. Paulista", "", "Bela Vista", "São Paulo", "SP");
+  private static final Address ADDRESS = new Address("01310-100", "Av. Paulista", "", "Bela Vista", "São Paulo", "SP");
 
   @Test
-  void taxIdNumberIsNormalizedAndChecksTheVerificationDigits() {
-    assertEquals("52998224725", CPF.value());
-    assertThrows(InvalidTaxIdNumberException.class, () -> new TaxIdNumber("12345678901"));
-    assertThrows(InvalidTaxIdNumberException.class, () -> new TaxIdNumber("11111111111"));
+  void buildNormalizesAndValidatesTheTaxIdNumber() {
+    assertEquals("52998224725", valid().taxIdNumber("529.982.247-25").build().getTaxIdNumber());
+    assertThrows(InvalidTaxIdNumberException.class, () -> valid().taxIdNumber("12345678901").build());
+    assertThrows(InvalidTaxIdNumberException.class, () -> valid().taxIdNumber("11111111111").build());
+    assertThrows(InvalidTaxIdNumberException.class, () -> valid().taxIdNumber(null).build());
   }
 
   @Test
-  void zipCodeIsNormalizedAndMustHaveEightDigits() {
-    assertEquals("01310100", new ZipCode("01310-100").value());
-    assertThrows(InvalidZipCodeException.class, () -> new ZipCode("0131010"));
-  }
-
-  @Test
-  void addressIsAValueObject() {
-    var same = new Address(new ZipCode("01310100"), "Av. Paulista", "", "Bela Vista", "São Paulo", "SP");
-    assertEquals(ADDRESS, same);
+  void addressNormalizesAndValidatesTheZipCode() {
+    assertEquals("01310100", ADDRESS.zipCode());
+    assertThrows(InvalidZipCodeException.class, () -> new Address("0131010", null, null, null, null, null));
+    assertThrows(InvalidZipCodeException.class, () -> new Address(null, null, null, null, null, null));
   }
 
   @Test
   void buildGeneratesTheIdentityInTheDomain() {
-    var first = valid().build();
-    var second = valid().build();
-    assertNotEquals(first.getId(), second.getId());
+    assertNotEquals(valid().build().getId(), valid().build().getId());
   }
 
   @Test
   void buildValidatesEverythingAtOnce() {
     assertThrows(InvalidCustomerNameException.class, () -> valid().name(" ").build());
-    assertThrows(InvalidTaxIdNumberException.class, () -> valid().taxIdNumber(null).build());
     assertThrows(AddressNotInformedException.class, () -> valid().address(null).build());
   }
 
@@ -66,6 +58,6 @@ class CustomerTest {
   }
 
   private static Customer.Builder valid() {
-    return Customer.builder().name("Maria").taxIdNumber(CPF).address(ADDRESS);
+    return Customer.builder().name("Maria").taxIdNumber("52998224725").address(ADDRESS);
   }
 }
