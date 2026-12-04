@@ -41,7 +41,9 @@ Critérios relevantes para escolha de provedor **e de fallback**:
 | DTO | **`ViaCepAddressResponse`**: `cep`, `logradouro`, `complemento`, `bairro`, `localidade`, `uf` (JSON ViaCEP) |
 | Mapeamento | **`ViaCepAddressMapper`** (MapStruct) → modelo de domínio **`Address`** |
 | Pós-processamento | **`AddressLocatorAdapter`**: descarta respostas sem `zipCode` mapeável; normaliza CEP removendo `-` |
-| Porta | **`AddressLocatorPort#findByZipCode`** retorna `Optional<Address>` — alinhado a “não encontrado” sem exceção HTTP no adapter |
+| Porta | **`AddressLocatorPort#findByZipCode`** retorna `Optional<Address>` — alinhado a “não encontrado” sem exceção HTTP no adapter *(ver atualização abaixo)* |
+
+> **Atualização (PR #2):** a decisão de fonte primária + fallback continua valendo. Mudou só o contrato da porta: `findByZipCode` devolve `Address` e o adapter lança `AddressNotFoundException` (CEP inexistente, 400) ou `AddressLocatorUnavailableException` (ViaCEP e BrasilAPI com falha técnica, 503), ambas exceções do núcleo. A normalização do CEP saiu do adapter e passou para o `Address`/`CustomerValidator`.
 
 ### Contrato ViaCEP (oficial)
 

@@ -55,19 +55,26 @@ O CEP do request é só a **chave**; o endereço gravado é o **enriquecido** pe
 sequenceDiagram
   participant C as Cliente HTTP
   participant API as API REST
+  participant M as Customer (build)
   participant S as CustomerService
-  participant V as ViaCEP
+  participant V as ViaCEP / BrasilAPI
   participant DB as Banco
 
   C->>API: POST /customers
-  API->>S: salvar
-  S->>V: CEP
-  V-->>S: endereço ou vazio
-  alt falha CEP
+  API->>M: toModel(request) valida nome, CPF e CEP
+  alt dado inválido
     API-->>C: 400 ProblemDetail
-  else ok
-    S->>DB: persistir
-    API-->>C: 201
+  else válido
+    API->>S: register(customer)
+    S->>V: CEP
+    alt CEP não existe
+      API-->>C: 400 ProblemDetail
+    else ViaCEP e BrasilAPI fora do ar
+      API-->>C: 503 ProblemDetail
+    else endereço encontrado
+      S->>DB: persistir
+      API-->>C: 201 + Location
+    end
   end
 ```
 
@@ -80,13 +87,13 @@ sequenceDiagram
 ```json
 {
   "name": "Maria Example",
-  "taxIdNumber": "12345678901",
+  "taxIdNumber": "52998224725",
   "birthday": "1990-05-15",
   "address": { "zipCode": "01310100" }
 }
 ```
 
-Sucesso: **201** sem corpo. **GET /customers/{id}** devolve o cliente com `address` preenchido (conteúdo depende do ViaCEP).
+Sucesso: **201** sem corpo, com o cabeçalho `Location: /customers/{id}`. O CPF precisa ter dígitos verificadores válidos. **GET /customers/{id}** devolve o cliente com `address` preenchido (conteúdo depende do ViaCEP).
 
 ---
 
