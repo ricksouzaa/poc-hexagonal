@@ -16,7 +16,7 @@ class ArchitectureTest {
 
   @ArchTest
   static final ArchRule coreDoesNotDependOnFrameworksOrAdapters =
-      noClasses().that().resideInAPackage("..core..")
+      noClasses().that().resideInAPackage("poc.hexagonal.core..")
                  .should().dependOnClassesThat().resideInAnyPackage(
                      "org.springframework..",
                      "jakarta..",
@@ -28,8 +28,8 @@ class ArchitectureTest {
 
   @ArchTest
   static final ArchRule domainDoesNotDependOnApplication =
-      noClasses().that().resideInAPackage("..core.domains.*.domain..")
-                 .should().dependOnClassesThat().resideInAPackage("..core.domains.*.application..")
+      noClasses().that().resideInAPackage("poc.hexagonal.core.domains.*.domain..")
+                 .should().dependOnClassesThat().resideInAPackage("poc.hexagonal.core.domains.*.application..")
                  .because("em cada contexto (customer, sales...), o modelo não sabe quem o orquestra");
 
   @ArchTest
