@@ -38,14 +38,15 @@ class CustomerResource {
 
   @PostMapping
   ResponseEntity<Void> create(@RequestBody @Valid CustomerRequest customerRequest) {
-    var id = customerServicePort.register(customerResourceMapper.toCommand(customerRequest));
-    var location = fromCurrentRequest().path("/{id}").buildAndExpand(id.value()).toUri();
+    var customer = customerResourceMapper.toModel(customerRequest);
+    customerServicePort.register(customer);
+    var location = fromCurrentRequest().path("/{id}").buildAndExpand(customer.getId().value()).toUri();
     return created(location).build();
   }
 
   @PutMapping("/{id}")
   ResponseEntity<Void> update(@PathVariable String id, @RequestBody @Valid CustomerRequest customerRequest) {
-    customerServicePort.update(new CustomerId(id), customerResourceMapper.toCommand(customerRequest));
+    customerServicePort.update(new CustomerId(id), customerResourceMapper.toModel(customerRequest));
     return noContent().build();
   }
 

@@ -27,7 +27,7 @@ Fatos para implementação e integração. Narrativa e limites de produto: [01-v
 poc.hexagonal
 ├── application.core
 │   ├── customer.domain        # Customer (agregado), CustomerId, TaxIdNumber, ZipCode, Address, exceções
-│   ├── customer.application   # CustomerService + ports.in (CustomerServicePort, CustomerCommand) e ports.out
+│   ├── customer.application   # CustomerService + ports.in (CustomerServicePort) e ports.out
 │   └── exceptions             # CoreException → NotFound / BusinessRule / Unavailable
 ├── adapters.in.rest           # CustomerResource, DTOs, mapper, RestExceptionHandler
 ├── adapters.out               # persistência JPA, ViaCEP + BrasilAPI (Feign), AddressLocatorAdapter

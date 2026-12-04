@@ -1,6 +1,5 @@
 package poc.hexagonal.application.core.customer.application;
 
-import poc.hexagonal.application.core.customer.application.ports.in.CustomerCommand;
 import poc.hexagonal.application.core.customer.application.ports.in.CustomerServicePort;
 import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorPort;
 import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.Found;
@@ -10,11 +9,8 @@ import poc.hexagonal.application.core.customer.application.ports.out.CustomerPer
 import poc.hexagonal.application.core.customer.domain.Address;
 import poc.hexagonal.application.core.customer.domain.Customer;
 import poc.hexagonal.application.core.customer.domain.CustomerId;
-import poc.hexagonal.application.core.customer.domain.TaxIdNumber;
-import poc.hexagonal.application.core.customer.domain.ZipCode;
-import poc.hexagonal.application.core.customer.domain.exceptions.AddressLookupUnavailableException;
+import poc.hexagonal.application.core.customer.domain.exceptions.AddressLocatorUnavailableException;
 import poc.hexagonal.application.core.customer.domain.exceptions.AddressNotFoundException;
-import poc.hexagonal.application.core.customer.domain.exceptions.AddressNotInformedException;
 import poc.hexagonal.application.core.customer.domain.exceptions.CustomerNotFoundException;
 
 import java.util.List;
@@ -34,36 +30,30 @@ public class CustomerService implements CustomerServicePort {
   }
 
   @Override
-  public CustomerId register(CustomerCommand command) {
-    var customer = Customer.builder()
-                           .name(command.name())
-                           .taxIdNumber(new TaxIdNumber(command.taxIdNumber()))
-                           .birthday(command.birthday())
-                           .address(locateAddress(command.zipCode()))
-                           .build();
-    customerPersistencePort.save(customer);
-    return customer.getId();
+  public void register(Customer customer) {
+    var located = customer.toBuilder()
+                          .address(locateAddress(customer.getAddress()))
+                          .build();
+    customerPersistencePort.save(located);
   }
 
   @Override
-  public void update(CustomerId id, CustomerCommand command) {
+  public void update(CustomerId id, Customer customer) {
     var updated = findById(id).toBuilder()
-                              .name(command.name())
-                              .taxIdNumber(new TaxIdNumber(command.taxIdNumber()))
-                              .birthday(command.birthday())
-                              .address(locateAddress(command.zipCode()))
+                              .name(customer.getName())
+                              .taxIdNumber(customer.getTaxIdNumber())
+                              .birthday(customer.getBirthday())
+                              .address(locateAddress(customer.getAddress()))
                               .build();
     customerPersistencePort.save(updated);
   }
 
-  private Address locateAddress(String zipCode) {
-    if (zipCode == null) {
-      throw new AddressNotInformedException();
-    }
-    return switch (addressLocatorPort.findByZipCode(new ZipCode(zipCode))) {
+  /** O request só traz o CEP; o endereço completo vem da porta de saída. */
+  private Address locateAddress(Address informed) {
+    return switch (addressLocatorPort.findByZipCode(informed.zipCode())) {
       case Found found             -> found.address();
       case NotFound notFound       -> throw new AddressNotFoundException();
-      case Unavailable unavailable -> throw new AddressLookupUnavailableException();
+      case Unavailable unavailable -> throw new AddressLocatorUnavailableException();
     };
   }
 

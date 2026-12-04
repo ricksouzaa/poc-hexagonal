@@ -8,9 +8,9 @@ import java.util.List;
 /** Porta de entrada única com todos os casos de uso de Customer. */
 public interface CustomerServicePort {
 
-  CustomerId register(CustomerCommand command);
+  void register(Customer customer);
 
-  void update(CustomerId id, CustomerCommand command);
+  void update(CustomerId id, Customer customer);
 
   void delete(CustomerId id);
 
