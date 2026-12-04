@@ -1,4 +1,4 @@
-package poc.hexagonal.application.core.domains.customer.exceptions;
+package poc.hexagonal.application.core.customer.domain.exceptions;
 
 import poc.hexagonal.application.core.exceptions.CoreException;
 

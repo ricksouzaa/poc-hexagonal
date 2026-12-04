@@ -10,8 +10,8 @@ import poc.hexagonal.adapters.out.clients.brasilapi.BrasilApiCepRestClient;
 import poc.hexagonal.adapters.out.clients.brasilapi.mappers.BrasilApiCepMapper;
 import poc.hexagonal.adapters.out.clients.viacep.ViaCepRestClient;
 import poc.hexagonal.adapters.out.clients.viacep.mappers.ViaCepAddressMapper;
-import poc.hexagonal.application.core.domains.customer.models.Address;
-import poc.hexagonal.application.core.domains.customer.ports.out.AddressLocatorPort;
+import poc.hexagonal.application.core.customer.domain.Address;
+import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorPort;
 
 @Slf4j
 @Component

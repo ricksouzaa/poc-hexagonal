@@ -1,6 +1,6 @@
-package poc.hexagonal.application.core.domains.customer.ports.out;
+package poc.hexagonal.application.core.customer.application.ports.out;
 
-import poc.hexagonal.application.core.domains.customer.models.Customer;
+import poc.hexagonal.application.core.customer.domain.Customer;
 
 import java.util.List;
 import java.util.Optional;

@@ -1,16 +1,16 @@
-package poc.hexagonal.application.core.domains.customer;
+package poc.hexagonal.application.core.customer.application;
 
 import lombok.RequiredArgsConstructor;
-import poc.hexagonal.application.core.domains.customer.exceptions.AddressNotFoundException;
-import poc.hexagonal.application.core.domains.customer.exceptions.AddressNotInformedException;
-import poc.hexagonal.application.core.domains.customer.exceptions.CustomerNotFoundException;
-import poc.hexagonal.application.core.domains.customer.exceptions.InvalidTaxIdNumberException;
-import poc.hexagonal.application.core.domains.customer.exceptions.InvalidZipCodeException;
-import poc.hexagonal.application.core.domains.customer.models.Address;
-import poc.hexagonal.application.core.domains.customer.models.Customer;
-import poc.hexagonal.application.core.domains.customer.ports.in.CustomerServicePort;
-import poc.hexagonal.application.core.domains.customer.ports.out.AddressLocatorPort;
-import poc.hexagonal.application.core.domains.customer.ports.out.CustomerPersistencePort;
+import poc.hexagonal.application.core.customer.domain.exceptions.AddressNotFoundException;
+import poc.hexagonal.application.core.customer.domain.exceptions.AddressNotInformedException;
+import poc.hexagonal.application.core.customer.domain.exceptions.CustomerNotFoundException;
+import poc.hexagonal.application.core.customer.domain.exceptions.InvalidTaxIdNumberException;
+import poc.hexagonal.application.core.customer.domain.exceptions.InvalidZipCodeException;
+import poc.hexagonal.application.core.customer.domain.Address;
+import poc.hexagonal.application.core.customer.domain.Customer;
+import poc.hexagonal.application.core.customer.application.ports.in.CustomerServicePort;
+import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorPort;
+import poc.hexagonal.application.core.customer.application.ports.out.CustomerPersistencePort;
 
 import java.util.List;
 
