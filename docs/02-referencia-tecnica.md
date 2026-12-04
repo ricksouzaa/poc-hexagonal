@@ -103,7 +103,7 @@ Ordem e contratos (detalhes e critérios de fallback: [adr/0001-viacep-e-alterna
 | 1ª | `ViaCepRestClient` | `https://viacep.com.br/ws/{zipCode}/json` |
 | 2ª (só falha técnica na 1ª) | `BrasilApiCepRestClient` | `{brasilapi.cep.base-url}/api/cep/v1/{cep}` — padrão `https://brasilapi.com.br` |
 
-- **`AddressLocatorAdapter`** implementa `AddressLocatorPort`: tenta ViaCEP; se resposta de negócio (`erro: true` ou sem CEP útil), retorna `NotFound` **sem** chamar BrasilAPI; se `FeignException` / rede indicar falha técnica (ex.: 5xx, 429, 403, sem status), tenta BrasilAPI v1; se a BrasilAPI também falhar tecnicamente, retorna `Unavailable`. A normalização do CEP (só dígitos) é feita pelo `ZipCode`.
+- **`AddressLocatorAdapter`** implementa `AddressLocatorPort`: tenta ViaCEP; se resposta de negócio (`erro: true` ou sem CEP útil), lança `AddressNotFoundException` **sem** chamar BrasilAPI; se `FeignException` / rede indicar falha técnica (ex.: 5xx, 429, 403, sem status), tenta BrasilAPI v1; se a BrasilAPI também falhar tecnicamente, lança `AddressLocatorUnavailableException` (503). A normalização do CEP (só dígitos) é feita pelo `Address`.
 - **Observabilidade:** logs em nível DEBUG com `cep_provider=viacep|brasilapi` (sem dados pessoais).
 - **Timeouts Feign:** `application.properties` — `findAddressByZipCode` (ViaCEP) e `brasilApiCep` (`connect-timeout` / `read-timeout`).
 

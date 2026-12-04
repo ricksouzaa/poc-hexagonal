@@ -3,14 +3,9 @@ package poc.hexagonal.core.domains.customer.application;
 import lombok.RequiredArgsConstructor;
 import poc.hexagonal.core.domains.customer.application.ports.in.CustomerServicePort;
 import poc.hexagonal.core.domains.customer.application.ports.out.AddressLocatorPort;
-import poc.hexagonal.core.domains.customer.application.ports.out.AddressLocatorResult.Found;
-import poc.hexagonal.core.domains.customer.application.ports.out.AddressLocatorResult.NotFound;
-import poc.hexagonal.core.domains.customer.application.ports.out.AddressLocatorResult.Unavailable;
 import poc.hexagonal.core.domains.customer.application.ports.out.CustomerPersistencePort;
 import poc.hexagonal.core.domains.customer.domain.Address;
 import poc.hexagonal.core.domains.customer.domain.Customer;
-import poc.hexagonal.core.domains.customer.domain.exceptions.AddressLocatorUnavailableException;
-import poc.hexagonal.core.domains.customer.domain.exceptions.AddressNotFoundException;
 import poc.hexagonal.core.domains.customer.domain.exceptions.CustomerNotFoundException;
 
 import java.util.List;
@@ -45,11 +40,7 @@ public class CustomerService implements CustomerServicePort {
 
   /** O request só traz o CEP; o endereço completo vem da porta de saída. */
   private Address locateAddress(Address informed) {
-    return switch (addressLocatorPort.findByZipCode(informed.zipCode())) {
-      case Found found             -> found.address();
-      case NotFound notFound       -> throw new AddressNotFoundException();
-      case Unavailable unavailable -> throw new AddressLocatorUnavailableException();
-    };
+    return addressLocatorPort.findByZipCode(informed.zipCode());
   }
 
   @Override

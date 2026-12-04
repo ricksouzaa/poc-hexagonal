@@ -7,9 +7,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import poc.hexagonal.core.domains.customer.application.ports.out.AddressLocatorPort;
-import poc.hexagonal.core.domains.customer.application.ports.out.AddressLocatorResult.Found;
-import poc.hexagonal.core.domains.customer.application.ports.out.AddressLocatorResult.NotFound;
-import poc.hexagonal.core.domains.customer.application.ports.out.AddressLocatorResult.Unavailable;
 import poc.hexagonal.core.domains.customer.application.ports.out.CustomerPersistencePort;
 import poc.hexagonal.core.domains.customer.domain.Address;
 import poc.hexagonal.core.domains.customer.domain.Customer;
@@ -46,7 +43,7 @@ class CustomerServiceTest {
 
   @Test
   void itShouldThrowsAddressNotFoundExceptionWhenItIsNotFound() {
-    when(addressLocatorPort.findByZipCode(CEP)).thenReturn(new NotFound());
+    when(addressLocatorPort.findByZipCode(CEP)).thenThrow(new AddressNotFoundException());
 
     assertThrows(AddressNotFoundException.class, () -> customerService.register(customerFromRequest("Maria")));
     verify(customerPersistencePort, never()).save(any(Customer.class));
@@ -54,7 +51,7 @@ class CustomerServiceTest {
 
   @Test
   void itShouldThrowsAddressLocatorUnavailableExceptionWhenLookupIsDown() {
-    when(addressLocatorPort.findByZipCode(CEP)).thenReturn(new Unavailable());
+    when(addressLocatorPort.findByZipCode(CEP)).thenThrow(new AddressLocatorUnavailableException());
 
     assertThrows(AddressLocatorUnavailableException.class, () -> customerService.register(customerFromRequest("Maria")));
     verify(customerPersistencePort, never()).save(any(Customer.class));
@@ -63,7 +60,7 @@ class CustomerServiceTest {
   @Test
   void itShouldRegisterWithTheLocatedAddressAndKeepTheId() {
     var fromRequest = customerFromRequest("Maria");
-    when(addressLocatorPort.findByZipCode(CEP)).thenReturn(new Found(fullAddress()));
+    when(addressLocatorPort.findByZipCode(CEP)).thenReturn(fullAddress());
 
     customerService.register(fromRequest);
 
@@ -85,7 +82,7 @@ class CustomerServiceTest {
   void itShouldUpdateKeepingThePathIdAndTheLocatedAddress() {
     var stored = customerFromRequest("Maria").toBuilder().address(fullAddress()).build();
     when(customerPersistencePort.findById(stored.getId())).thenReturn(Optional.of(stored));
-    when(addressLocatorPort.findByZipCode(CEP)).thenReturn(new Found(fullAddress()));
+    when(addressLocatorPort.findByZipCode(CEP)).thenReturn(fullAddress());
 
     customerService.update(stored.getId(), customerFromRequest("Maria Silva"));
 

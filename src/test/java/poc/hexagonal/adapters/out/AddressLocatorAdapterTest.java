@@ -2,7 +2,7 @@ package poc.hexagonal.adapters.out;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
@@ -28,11 +28,9 @@ import poc.hexagonal.adapters.out.clients.brasilapi.mappers.BrasilApiCepMapper;
 import poc.hexagonal.adapters.out.clients.viacep.ViaCepRestClient;
 import poc.hexagonal.adapters.out.clients.viacep.dtos.ViaCepAddressResponse;
 import poc.hexagonal.adapters.out.clients.viacep.mappers.ViaCepAddressMapper;
-import poc.hexagonal.core.domains.customer.application.ports.out.AddressLocatorResult;
-import poc.hexagonal.core.domains.customer.application.ports.out.AddressLocatorResult.Found;
-import poc.hexagonal.core.domains.customer.application.ports.out.AddressLocatorResult.NotFound;
-import poc.hexagonal.core.domains.customer.application.ports.out.AddressLocatorResult.Unavailable;
 import poc.hexagonal.core.domains.customer.domain.Address;
+import poc.hexagonal.core.domains.customer.domain.exceptions.AddressLocatorUnavailableException;
+import poc.hexagonal.core.domains.customer.domain.exceptions.AddressNotFoundException;
 
 @ExtendWith(MockitoExtension.class)
 class AddressLocatorAdapterTest {
@@ -70,10 +68,9 @@ class AddressLocatorAdapterTest {
     when(viaCepRestClient.find("01310100")).thenReturn(Optional.of(viaOk));
     when(viaCepAddressMapper.toModel(viaOk)).thenReturn(mappedVia);
 
-    AddressLocatorResult result = adapter.findByZipCode(ZIP);
+    Address address = adapter.findByZipCode(ZIP);
 
-    Found found = assertInstanceOf(Found.class, result);
-    assertEquals("01310100", found.address().zipCode());
+    assertEquals("01310100", address.zipCode());
     verify(brasilApiCepRestClient, never()).findByCep(anyString());
   }
 
@@ -83,9 +80,7 @@ class AddressLocatorAdapterTest {
     erro.setErro(true);
     when(viaCepRestClient.find("00000000")).thenReturn(Optional.of(erro));
 
-    AddressLocatorResult result = adapter.findByZipCode("00000000");
-
-    assertInstanceOf(NotFound.class, result);
+    assertThrows(AddressNotFoundException.class, () -> adapter.findByZipCode("00000000"));
     verify(brasilApiCepRestClient, never()).findByCep(anyString());
   }
 
@@ -102,41 +97,34 @@ class AddressLocatorAdapterTest {
     when(brasilApiCepRestClient.findByCep("01310100")).thenReturn(Optional.of(br));
     when(brasilApiCepMapper.toModel(br)).thenReturn(mappedBr);
 
-    AddressLocatorResult result = adapter.findByZipCode(ZIP);
+    Address address = adapter.findByZipCode(ZIP);
 
-    Found found = assertInstanceOf(Found.class, result);
-    assertEquals("01310100", found.address().zipCode());
+    assertEquals("01310100", address.zipCode());
     verify(brasilApiCepRestClient).findByCep("01310100");
   }
 
   @Test
-  void returnsNotFoundWhenViaCep400WithoutFallback() {
+  void throwsNotFoundWhenViaCep400WithoutFallback() {
     when(viaCepRestClient.find("01310100")).thenThrow(feign400());
 
-    AddressLocatorResult result = adapter.findByZipCode(ZIP);
-
-    assertInstanceOf(NotFound.class, result);
+    assertThrows(AddressNotFoundException.class, () -> adapter.findByZipCode(ZIP));
     verify(brasilApiCepRestClient, never()).findByCep(anyString());
   }
 
   @Test
-  void returnsUnavailableWhenBothProvidersFailTechnically() {
+  void throwsUnavailableWhenBothProvidersFailTechnically() {
     when(viaCepRestClient.find("01310100")).thenThrow(feign500());
     when(brasilApiCepRestClient.findByCep("01310100")).thenThrow(feign500());
 
-    AddressLocatorResult result = adapter.findByZipCode(ZIP);
-
-    assertInstanceOf(Unavailable.class, result);
+    assertThrows(AddressLocatorUnavailableException.class, () -> adapter.findByZipCode(ZIP));
   }
 
   @Test
-  void returnsNotFoundWhenFallbackSaysTheZipCodeDoesNotExist() {
+  void throwsNotFoundWhenFallbackSaysTheZipCodeDoesNotExist() {
     when(viaCepRestClient.find("01310100")).thenThrow(feign500());
     when(brasilApiCepRestClient.findByCep("01310100")).thenThrow(feign404());
 
-    AddressLocatorResult result = adapter.findByZipCode(ZIP);
-
-    assertInstanceOf(NotFound.class, result);
+    assertThrows(AddressNotFoundException.class, () -> adapter.findByZipCode(ZIP));
   }
 
   @Test
