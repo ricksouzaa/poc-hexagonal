@@ -1,10 +1,18 @@
 package poc.hexagonal.adapters.out.clients.viacep.mappers;
 
-import org.mapstruct.Mapper;
+import org.springframework.stereotype.Component;
 import poc.hexagonal.adapters.out.clients.viacep.dtos.ViaCepAddressResponse;
 import poc.hexagonal.application.core.customer.domain.Address;
+import poc.hexagonal.application.core.customer.domain.ZipCode;
 
-@Mapper(componentModel = "spring")
-public interface ViaCepAddressMapper {
-  Address toModel(ViaCepAddressResponse viaCepAddressResponse);
+@Component
+public class ViaCepAddressMapper {
+  public Address toModel(ViaCepAddressResponse response) {
+    return new Address(new ZipCode(response.getZipCode()),
+                       response.getStreet(),
+                       response.getComplement(),
+                       response.getDistrict(),
+                       response.getCity(),
+                       response.getState());
+  }
 }

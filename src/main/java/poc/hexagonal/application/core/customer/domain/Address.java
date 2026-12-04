@@ -1,15 +1,18 @@
 package poc.hexagonal.application.core.customer.domain;
 
-import lombok.Builder;
-import lombok.Data;
+import poc.hexagonal.application.core.customer.domain.exceptions.AddressNotInformedException;
 
-@Data
-@Builder
-public class Address {
-  private String zipCode;
-  private String street;
-  private String complement;
-  private String district;
-  private String city;
-  private String state;
+/** Value Object: sem identidade própria, imutável, igual quando os valores são iguais. */
+public record Address(ZipCode zipCode,
+                      String street,
+                      String complement,
+                      String district,
+                      String city,
+                      String state) {
+
+  public Address {
+    if (zipCode == null) {
+      throw new AddressNotInformedException();
+    }
+  }
 }

@@ -1,17 +1,13 @@
 package poc.hexagonal.adapters.out.persistence.customer.entities;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Data;
 import org.hibernate.annotations.DynamicInsert;
 import org.hibernate.annotations.DynamicUpdate;
-import org.hibernate.annotations.UuidGenerator;
 
 import java.time.LocalDate;
 
@@ -22,16 +18,14 @@ import java.time.LocalDate;
 @DynamicUpdate
 public class CustomerEntity {
 
+  /** Atribuído pelo domínio (CustomerId), não gerado pelo banco. */
   @Id
-  @GeneratedValue
-  @UuidGenerator
-  private String        id;
-  private String        name;
-  private LocalDate     birthday;
+  private String            id;
+  private String            name;
+  private LocalDate         birthday;
   @Column(name = "tax_id_number", length = 11)
-  private String        taxIdNumber;
-  @ManyToOne(cascade = CascadeType.ALL)
-  @JoinColumn(name = "id_address")
-  private AddressEntity address;
+  private String            taxIdNumber;
+  @Embedded
+  private AddressEmbeddable address;
 
 }

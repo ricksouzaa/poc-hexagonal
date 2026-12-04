@@ -4,6 +4,6 @@ import poc.hexagonal.application.core.exceptions.BusinessRuleException;
 
 public class InvalidZipCodeException extends BusinessRuleException {
   public InvalidZipCodeException() {
-    super("Invalid zip code (It must have size to 8)");
+    super("Invalid zip code (It must have 8 digits)");
   }
 }

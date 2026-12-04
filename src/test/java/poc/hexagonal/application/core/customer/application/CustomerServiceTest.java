@@ -1,38 +1,46 @@
 package poc.hexagonal.application.core.customer.application;
 
-import static java.util.Optional.of;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
+import poc.hexagonal.application.core.customer.application.ports.in.CustomerCommand;
+import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorPort;
+import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.Found;
+import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.NotFound;
+import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.Unavailable;
+import poc.hexagonal.application.core.customer.application.ports.out.CustomerPersistencePort;
+import poc.hexagonal.application.core.customer.domain.Address;
+import poc.hexagonal.application.core.customer.domain.Customer;
+import poc.hexagonal.application.core.customer.domain.CustomerId;
+import poc.hexagonal.application.core.customer.domain.TaxIdNumber;
+import poc.hexagonal.application.core.customer.domain.ZipCode;
 import poc.hexagonal.application.core.customer.domain.exceptions.AddressLookupUnavailableException;
 import poc.hexagonal.application.core.customer.domain.exceptions.AddressNotFoundException;
 import poc.hexagonal.application.core.customer.domain.exceptions.AddressNotInformedException;
 import poc.hexagonal.application.core.customer.domain.exceptions.CustomerNotFoundException;
 import poc.hexagonal.application.core.customer.domain.exceptions.InvalidTaxIdNumberException;
 import poc.hexagonal.application.core.customer.domain.exceptions.InvalidZipCodeException;
-import poc.hexagonal.application.core.customer.domain.Address;
-import poc.hexagonal.application.core.customer.domain.Customer;
-import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorPort;
-import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.Found;
-import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.NotFound;
-import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.Unavailable;
-import poc.hexagonal.application.core.customer.application.ports.out.CustomerPersistencePort;
+
+import java.time.LocalDate;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class CustomerServiceTest {
+
+  private static final String VALID_CPF = "52998224725";
+  private static final String VALID_CEP = "01310100";
 
   @Mock
   private CustomerPersistencePort customerPersistencePort;
@@ -43,117 +51,81 @@ class CustomerServiceTest {
   @InjectMocks
   private CustomerService customerService;
 
-
   @Test
-  void itShouldThrowsInvalidTaxIdNumerExceptionWhenItIsInvalid() {
-    Customer customerFirstCase = Customer.builder().build();
-
-    assertThrows(InvalidTaxIdNumberException.class, () -> customerService.register(customerFirstCase));
-
-    Customer customerSecondCase = buildInvalidCustomer();
-
-    assertThrows(InvalidTaxIdNumberException.class, () -> customerService.register(customerSecondCase));
+  void itShouldThrowsInvalidTaxIdNumberExceptionWhenItIsInvalid() {
+    assertThrows(InvalidTaxIdNumberException.class, () -> customerService.register(command(null, VALID_CEP)));
+    assertThrows(InvalidTaxIdNumberException.class, () -> customerService.register(command("1234", VALID_CEP)));
+    assertThrows(InvalidTaxIdNumberException.class, () -> customerService.register(command("12345678901", VALID_CEP)));
+    verifyNoInteractions(addressLocatorPort, customerPersistencePort);
   }
 
   @Test
   void itShouldThrowsAddressNotInformedExceptionWhenItIsNull() {
-    final Customer customer = buildValidCustomer(null);
-
-    assertThrows(AddressNotInformedException.class, () -> customerService.register(customer));
+    assertThrows(AddressNotInformedException.class, () -> customerService.register(command(VALID_CPF, null)));
   }
 
   @Test
   void itShouldThrowsInvalidZipCodeExceptionWhenItIsInvalid() {
-    final Customer customerFirstCase = buildValidCustomer(buildInvalidAddressNull());
-
-    assertThrows(InvalidZipCodeException.class, () -> customerService.register(customerFirstCase));
-
-    final Customer customerSecondCase = buildValidCustomer(buildInvalidAddress());
-
-    assertThrows(InvalidZipCodeException.class, () -> customerService.register(customerSecondCase));
+    assertThrows(InvalidZipCodeException.class, () -> customerService.register(command(VALID_CPF, "123")));
+    assertThrows(InvalidZipCodeException.class, () -> customerService.register(command(VALID_CPF, "abcdefgh")));
   }
 
   @Test
   void itShouldThrowsAddressNotFoundExceptionWhenItIsNotFound() {
-    final Customer customer = buildValidCustomer(buildValidAddress());
+    when(addressLocatorPort.findByZipCode(any(ZipCode.class))).thenReturn(new NotFound());
 
-    when(addressLocatorPort.findByZipCode(anyString())).thenReturn(new NotFound());
-
-    assertThrows(AddressNotFoundException.class, () -> customerService.register(customer));
-  }
-
-
-  @Test
-  void itShouldDoesNotThrowsExceptionWhenAllItIsRight() {
-    final Customer customer = buildValidCustomer(buildValidAddress());
-
-    doNothing().when(customerPersistencePort).save(any(Customer.class));
-    when(addressLocatorPort.findByZipCode(anyString())).thenReturn(new Found(customer.getAddress()));
-
-    assertDoesNotThrow(() -> customerService.register(customer));
+    assertThrows(AddressNotFoundException.class, () -> customerService.register(command(VALID_CPF, VALID_CEP)));
   }
 
   @Test
   void itShouldThrowsAddressLookupUnavailableExceptionWhenLookupIsDown() {
-    final Customer customer = buildValidCustomer(buildValidAddress());
+    when(addressLocatorPort.findByZipCode(any(ZipCode.class))).thenReturn(new Unavailable());
 
-    when(addressLocatorPort.findByZipCode(anyString())).thenReturn(new Unavailable());
-
-    assertThrows(AddressLookupUnavailableException.class, () -> customerService.register(customer));
+    assertThrows(AddressLookupUnavailableException.class, () -> customerService.register(command(VALID_CPF, VALID_CEP)));
     verify(customerPersistencePort, never()).save(any(Customer.class));
   }
 
   @Test
+  void itShouldRegisterAndReturnTheIdGeneratedByTheDomain() {
+    when(addressLocatorPort.findByZipCode(any(ZipCode.class))).thenReturn(new Found(address()));
+
+    CustomerId id = customerService.register(command(VALID_CPF, VALID_CEP));
+
+    var saved = ArgumentCaptor.forClass(Customer.class);
+    verify(customerPersistencePort).save(saved.capture());
+    assertNotNull(id);
+    assertEquals(id, saved.getValue().getId());
+    assertEquals("Av. Paulista", saved.getValue().getAddress().street());
+  }
+
+  @Test
   void itShouldThrowsCustomerNotFoundExceptionWhenUpdatingUnknownCustomer() {
-    final Customer customer = buildValidCustomer(buildValidAddress());
+    var unknown = new CustomerId("unknown");
+    when(customerPersistencePort.findById(unknown)).thenReturn(Optional.empty());
 
-    when(customerPersistencePort.findById("unknown")).thenReturn(Optional.empty());
-
-    assertThrows(CustomerNotFoundException.class, () -> customerService.update("unknown", customer));
+    assertThrows(CustomerNotFoundException.class, () -> customerService.update(unknown, command(VALID_CPF, VALID_CEP)));
     verify(customerPersistencePort, never()).save(any(Customer.class));
   }
 
   @Test
   void itShouldKeepTheIdWhenUpdating() {
-    final Customer existing = buildValidCustomer(buildValidAddress());
-    final Customer changes  = buildValidCustomer(buildValidAddress());
+    var existing = Customer.register("Maria", new TaxIdNumber(VALID_CPF), null, address());
+    when(customerPersistencePort.findById(existing.getId())).thenReturn(Optional.of(existing));
+    when(addressLocatorPort.findByZipCode(any(ZipCode.class))).thenReturn(new Found(address()));
 
-    when(customerPersistencePort.findById("id-1")).thenReturn(of(existing));
-    when(addressLocatorPort.findByZipCode(anyString())).thenReturn(new Found(changes.getAddress()));
+    customerService.update(existing.getId(), new CustomerCommand("Maria Silva", VALID_CPF, LocalDate.of(1990, 1, 1), VALID_CEP));
 
-    customerService.update("id-1", changes);
-
-    verify(customerPersistencePort).save(changes);
-    org.junit.jupiter.api.Assertions.assertEquals("id-1", changes.getId());
+    var saved = ArgumentCaptor.forClass(Customer.class);
+    verify(customerPersistencePort).save(saved.capture());
+    assertEquals(existing.getId(), saved.getValue().getId());
+    assertEquals("Maria Silva", saved.getValue().getName());
   }
 
-  private static Customer buildValidCustomer(Address address) {
-    return Customer.builder()
-                   .taxIdNumber("12345678901")
-                   .address(address)
-                   .build();
+  private static CustomerCommand command(String taxIdNumber, String zipCode) {
+    return new CustomerCommand("Maria", taxIdNumber, null, zipCode);
   }
 
-  private static Customer buildInvalidCustomer() {
-    return Customer.builder()
-                   .taxIdNumber("1234")
-                   .build();
+  private static Address address() {
+    return new Address(new ZipCode(VALID_CEP), "Av. Paulista", "", "Bela Vista", "São Paulo", "SP");
   }
-
-  private static Address buildValidAddress() {
-    return Address.builder()
-                  .zipCode("12345678")
-                  .build();
-  }
-
-  private static Address buildInvalidAddressNull() {
-    return Address.builder().build();
-  }
-
-  private static Address buildInvalidAddress() {
-    return Address.builder()
-                  .zipCode("123")
-                  .build();
-  }
-
 }

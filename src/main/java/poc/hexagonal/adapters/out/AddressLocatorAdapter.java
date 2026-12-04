@@ -11,6 +11,7 @@ import poc.hexagonal.adapters.out.clients.brasilapi.mappers.BrasilApiCepMapper;
 import poc.hexagonal.adapters.out.clients.viacep.ViaCepRestClient;
 import poc.hexagonal.adapters.out.clients.viacep.mappers.ViaCepAddressMapper;
 import poc.hexagonal.application.core.customer.domain.Address;
+import poc.hexagonal.application.core.customer.domain.ZipCode;
 import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorPort;
 import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult;
 import poc.hexagonal.application.core.customer.application.ports.out.AddressLocatorResult.Found;
@@ -28,9 +29,9 @@ public class AddressLocatorAdapter implements AddressLocatorPort {
   private final BrasilApiCepMapper brasilApiCepMapper;
 
   @Override
-  public AddressLocatorResult findByZipCode(String zipCode) {
+  public AddressLocatorResult findByZipCode(ZipCode zipCode) {
     try {
-      Optional<Address> primary = resolveViaCep(zipCode);
+      Optional<Address> primary = resolveViaCep(zipCode.value());
       if (primary.isPresent()) {
         log.debug("cep_provider=viacep");
         return new Found(primary.get());
@@ -45,7 +46,7 @@ public class AddressLocatorAdapter implements AddressLocatorPort {
       } else {
         log.debug("cep_fallback from=viacep to=brasilapi http_status={}", ex.status());
       }
-      return resolveBrasilApi(zipCode);
+      return resolveBrasilApi(zipCode.value());
     }
   }
 
@@ -53,16 +54,14 @@ public class AddressLocatorAdapter implements AddressLocatorPort {
     return viaCepRestClient.find(zipCode)
         .filter(r -> !Boolean.TRUE.equals(r.getErro()))
         .filter(r -> r.getZipCode() != null)
-        .map(viaCepAddressMapper::toModel)
-        .map(this::normalizeZipDigits);
+        .map(viaCepAddressMapper::toModel);
   }
 
   private AddressLocatorResult resolveBrasilApi(String zipCode) {
     try {
       Optional<Address> out = brasilApiCepRestClient.findByCep(zipCode)
           .filter(r -> r.getCep() != null)
-          .map(brasilApiCepMapper::toModel)
-          .map(this::normalizeZipDigits);
+          .map(brasilApiCepMapper::toModel);
       if (out.isPresent()) {
         log.debug("cep_provider=brasilapi");
         return new Found(out.get());
@@ -72,13 +71,6 @@ public class AddressLocatorAdapter implements AddressLocatorPort {
       log.debug("cep_provider=brasilapi failed: {}", ex.getMessage());
       return isTechnicalFailure(ex) ? new Unavailable() : new NotFound();
     }
-  }
-
-  private Address normalizeZipDigits(Address address) {
-    if (address.getZipCode() != null) {
-      address.setZipCode(address.getZipCode().replaceAll("\\D", ""));
-    }
-    return address;
   }
 
   /** Falhas que justificam a segunda API (ADR 0001). 4xx de cliente exceto 429/403 não acionam fallback. */

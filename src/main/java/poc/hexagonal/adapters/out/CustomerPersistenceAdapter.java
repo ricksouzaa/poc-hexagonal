@@ -5,11 +5,11 @@ import org.springframework.stereotype.Component;
 import poc.hexagonal.adapters.out.persistence.customer.CustomerRepository;
 import poc.hexagonal.adapters.out.persistence.customer.mappers.CustomerEntityMapper;
 import poc.hexagonal.application.core.customer.domain.Customer;
+import poc.hexagonal.application.core.customer.domain.CustomerId;
 import poc.hexagonal.application.core.customer.application.ports.out.CustomerPersistencePort;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -24,13 +24,13 @@ public class CustomerPersistenceAdapter implements CustomerPersistencePort {
   }
 
   @Override
-  public void delete(String id) {
-    customerRepository.deleteById(id);
+  public void delete(CustomerId id) {
+    customerRepository.deleteById(id.value());
   }
 
   @Override
-  public Optional<Customer> findById(String id) {
-    return customerRepository.findById(id)
+  public Optional<Customer> findById(CustomerId id) {
+    return customerRepository.findById(id.value())
                              .map(customerEntityMapper::toModel);
   }
 
@@ -39,6 +39,6 @@ public class CustomerPersistenceAdapter implements CustomerPersistencePort {
     return customerRepository.findAll()
                              .stream()
                              .map(customerEntityMapper::toModel)
-                             .collect(Collectors.toList());
+                             .toList();
   }
 }

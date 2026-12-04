@@ -16,12 +16,13 @@ import poc.hexagonal.adapters.in.rest.customer.dtos.request.CustomerRequest;
 import poc.hexagonal.adapters.in.rest.customer.dtos.response.CustomerResponse;
 import poc.hexagonal.adapters.in.rest.customer.mappers.CustomerResourceMapper;
 import poc.hexagonal.application.core.customer.application.ports.in.CustomerUseCases;
+import poc.hexagonal.application.core.customer.domain.CustomerId;
 
 import java.util.List;
 
-import static org.springframework.http.HttpStatus.CREATED;
+import static org.springframework.http.ResponseEntity.created;
 import static org.springframework.http.ResponseEntity.noContent;
-import static org.springframework.http.ResponseEntity.status;
+import static org.springframework.web.servlet.support.ServletUriComponentsBuilder.fromCurrentRequest;
 
 /**
  * Adapter de entrada REST. Só traduz HTTP para chamadas da porta e de volta.
@@ -37,26 +38,26 @@ class CustomerResource {
 
   @PostMapping
   ResponseEntity<Void> create(@RequestBody @Valid CustomerRequest customerRequest) {
-    var customer = customerResourceMapper.toModel(customerRequest);
-    customerUseCases.register(customer);
-    return status(CREATED).build();
+    var id = customerUseCases.register(customerResourceMapper.toCommand(customerRequest));
+    var location = fromCurrentRequest().path("/{id}").buildAndExpand(id.value()).toUri();
+    return created(location).build();
   }
 
   @PutMapping("/{id}")
   ResponseEntity<Void> update(@PathVariable String id, @RequestBody @Valid CustomerRequest customerRequest) {
-    customerUseCases.update(id, customerResourceMapper.toModel(customerRequest));
+    customerUseCases.update(new CustomerId(id), customerResourceMapper.toCommand(customerRequest));
     return noContent().build();
   }
 
   @DeleteMapping("/{id}")
   ResponseEntity<Void> deleteById(@PathVariable String id) {
-    customerUseCases.delete(id);
+    customerUseCases.delete(new CustomerId(id));
     return noContent().build();
   }
 
   @GetMapping("/{id}")
   ResponseEntity<CustomerResponse> findById(@PathVariable String id) {
-    var customer = customerUseCases.findById(id);
+    var customer = customerUseCases.findById(new CustomerId(id));
     return ResponseEntity.ok(customerResourceMapper.toDto(customer));
   }
 
