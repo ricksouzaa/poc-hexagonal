@@ -57,7 +57,7 @@ class CustomerTest {
     assertThrows(InvalidCustomerNameException.class, () -> customer.toBuilder().name(null).build());
   }
 
-  private static Customer.Builder valid() {
+  private static Customer.CustomerBuilder valid() {
     return Customer.builder().name("Maria").taxIdNumber("52998224725").address(ADDRESS);
   }
 }

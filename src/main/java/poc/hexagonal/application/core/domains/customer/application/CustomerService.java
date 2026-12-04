@@ -1,5 +1,6 @@
 package poc.hexagonal.application.core.domains.customer.application;
 
+import lombok.RequiredArgsConstructor;
 import poc.hexagonal.application.core.domains.customer.application.ports.in.CustomerServicePort;
 import poc.hexagonal.application.core.domains.customer.application.ports.out.AddressLocatorPort;
 import poc.hexagonal.application.core.domains.customer.application.ports.out.AddressLocatorResult.Found;
@@ -18,15 +19,11 @@ import java.util.List;
  * Serviço de aplicação: um só, com todos os casos de uso de Customer.
  * Orquestra as portas; as regras do cliente moram no próprio {@link Customer} e nos Value Objects.
  */
+@RequiredArgsConstructor
 public class CustomerService implements CustomerServicePort {
 
   private final CustomerPersistencePort customerPersistencePort;
   private final AddressLocatorPort      addressLocatorPort;
-
-  public CustomerService(CustomerPersistencePort customerPersistencePort, AddressLocatorPort addressLocatorPort) {
-    this.customerPersistencePort = customerPersistencePort;
-    this.addressLocatorPort = addressLocatorPort;
-  }
 
   @Override
   public void register(Customer customer) {

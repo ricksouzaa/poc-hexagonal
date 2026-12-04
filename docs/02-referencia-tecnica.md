@@ -16,7 +16,7 @@ Fatos para implementação e integração. Narrativa e limites de produto: [01-v
 | OpenAPI | Springdoc **3.0.3** |
 | Validação | Jakarta Validation |
 | MapStruct | **1.6.3** + Lombok — `@Mapper(componentModel = "spring")`; no Maven, ordem dos annotation processors: **Lombok → lombok-mapstruct-binding → mapstruct-processor**. Os mappers são só `toModel`/`toDto`; para montar o `Customer`, o MapStruct usa o builder do domínio, então o `build()` valida |
-| Lombok | Só nos adapters e na infraestrutura; o núcleo não usa |
+| Lombok | Também no núcleo: `Customer` usa `@Builder(toBuilder = true)` no construtor que valida, e `@Getter` sem setters |
 | ArchUnit | **1.3.0** (test) — `ArchitectureTest` garante a regra de dependência |
 
 ---
@@ -42,7 +42,7 @@ poc.hexagonal
 
 - CPF: normalizado para dígitos, 11 dígitos e dígitos verificadores válidos (`CustomerValidator`, chamado no `build()`; DTO continua com `@Size(11)`).
 - CEP: normalizado para dígitos e com 8 dígitos (`CustomerValidator`, chamado no construtor do `Address`).
-- `Customer`: imutável; só nasce por `Customer.builder()...build()`, e o `build()` valida nome, CPF e endereço e gera o id (UUID) quando não informado. Alteração = `toBuilder()...build()` (mesmo id). A persistência reconstrói pelo builder passando o id.
+- `Customer`: imutável; só nasce por `Customer.builder()...build()` (Lombok `@Builder` no construtor), e o `build()` valida nome, CPF e endereço e gera o id (UUID) quando não informado. Alteração = `toBuilder()...build()` (mesmo id). A persistência reconstrói pelo builder passando o id.
 - `CustomerService` (um serviço com todos os casos de uso) orquestra: no `register` e no `update`, o endereço vem de `AddressLocatorPort` (ViaCEP primário; BrasilAPI v1 só em falha técnica — ver seção CEP abaixo).
 
 ---
