@@ -1,4 +1,4 @@
-package poc.hexagonal.core.domains.customer.domain;
+package poc.hexagonal.core.domains.customer;
 
 import lombok.Builder;
 import lombok.Getter;

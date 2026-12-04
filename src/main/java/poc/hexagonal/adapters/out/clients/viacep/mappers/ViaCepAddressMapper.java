@@ -2,7 +2,7 @@ package poc.hexagonal.adapters.out.clients.viacep.mappers;
 
 import org.mapstruct.Mapper;
 import poc.hexagonal.adapters.out.clients.viacep.dtos.ViaCepAddressResponse;
-import poc.hexagonal.core.domains.customer.domain.Address;
+import poc.hexagonal.core.domains.customer.Address;
 
 @Mapper(componentModel = "spring")
 public interface ViaCepAddressMapper {

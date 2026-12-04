@@ -2,7 +2,7 @@ package poc.hexagonal.adapters.out.persistence.customer.mappers;
 
 import org.mapstruct.Mapper;
 import poc.hexagonal.adapters.out.persistence.customer.entities.CustomerEntity;
-import poc.hexagonal.core.domains.customer.domain.Customer;
+import poc.hexagonal.core.domains.customer.Customer;
 
 @Mapper(componentModel = "spring")
 public interface CustomerEntityMapper {

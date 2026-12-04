@@ -25,7 +25,7 @@ Objetivo: **o que importa para cada função** e **onde ver no repo**, sem repet
 - **Foco:** fronteiras hexagonais e dívidas estruturais.
 - **Coerente:** `CustomerService` só via portas; REST/JPA/Feign na borda; `CustomerConfig`.
 - **Dívidas:** erro HTTP duplo (controller vs `@ControllerAdvice`); resiliência Feign; ADRs ausentes.
-- **Onde:** `core/domains/customer/` (`domain` + `application`), `adapters/`, `infrastructure/configs/`. Diagrama: [05-revisao-multidisciplinar.md](05-revisao-multidisciplinar.md).
+- **Onde:** `core/application/customer/`, `core/domains/customer/`, `adapters/`, `infrastructure/configs/`. Diagrama: [05-revisao-multidisciplinar.md](05-revisao-multidisciplinar.md).
 
 ---
 

@@ -10,9 +10,9 @@ import poc.hexagonal.adapters.out.clients.brasilapi.mappers.BrasilApiCepMapper;
 import poc.hexagonal.adapters.out.clients.viacep.dtos.ViaCepAddressResponse;
 import poc.hexagonal.adapters.out.clients.viacep.mappers.ViaCepAddressMapper;
 import poc.hexagonal.adapters.out.persistence.customer.mappers.CustomerEntityMapper;
-import poc.hexagonal.core.domains.customer.domain.Address;
-import poc.hexagonal.core.domains.customer.domain.Customer;
-import poc.hexagonal.core.domains.customer.domain.exceptions.InvalidTaxIdNumberException;
+import poc.hexagonal.core.domains.customer.Address;
+import poc.hexagonal.core.domains.customer.Customer;
+import poc.hexagonal.core.domains.customer.exceptions.InvalidTaxIdNumberException;
 
 import java.time.LocalDate;
 

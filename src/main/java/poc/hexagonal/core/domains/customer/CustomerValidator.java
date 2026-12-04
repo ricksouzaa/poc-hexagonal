@@ -1,9 +1,9 @@
-package poc.hexagonal.core.domains.customer.domain;
+package poc.hexagonal.core.domains.customer;
 
-import poc.hexagonal.core.domains.customer.domain.exceptions.AddressNotInformedException;
-import poc.hexagonal.core.domains.customer.domain.exceptions.InvalidCustomerNameException;
-import poc.hexagonal.core.domains.customer.domain.exceptions.InvalidTaxIdNumberException;
-import poc.hexagonal.core.domains.customer.domain.exceptions.InvalidZipCodeException;
+import poc.hexagonal.core.domains.customer.exceptions.AddressNotInformedException;
+import poc.hexagonal.core.domains.customer.exceptions.InvalidCustomerNameException;
+import poc.hexagonal.core.domains.customer.exceptions.InvalidTaxIdNumberException;
+import poc.hexagonal.core.domains.customer.exceptions.InvalidZipCodeException;
 
 /**
  * Todas as regras dos dados do cliente num lugar só. O Customer e o Address chamam estes

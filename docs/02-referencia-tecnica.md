@@ -26,10 +26,10 @@ Fatos para implementação e integração. Narrativa e limites de produto: [01-v
 ```
 poc.hexagonal
 ├── core                                # o hexágono (núcleo)
-│   ├── domains                         # um pacote por contexto: customer hoje; sales, stock... amanhã
-│   │   └── customer
-│   │       ├── domain                  # camada de domínio: Customer (builder que valida), Address, CustomerValidator, exceções
-│   │       └── application             # camada de aplicação: CustomerService + ports.in / ports.out
+│   ├── application                     # camada de aplicação, um pacote por contexto
+│   │   └── customer                    # CustomerService + ports.in / ports.out
+│   ├── domains                         # camada de domínio, um pacote por contexto
+│   │   └── customer                    # Customer (builder que valida), Address, CustomerValidator, exceptions
 │   └── exceptions                      # CoreException → NotFound / BusinessRule / Unavailable
 ├── adapters.in.rest                    # CustomerResource, DTOs, mapper, exception handler
 ├── adapters.out                        # persistência JPA, ViaCEP + BrasilAPI (Feign), AddressLocatorAdapter

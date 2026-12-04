@@ -28,9 +28,9 @@ class ArchitectureTest {
 
   @ArchTest
   static final ArchRule domainDoesNotDependOnApplication =
-      noClasses().that().resideInAPackage("poc.hexagonal.core.domains.*.domain..")
-                 .should().dependOnClassesThat().resideInAPackage("poc.hexagonal.core.domains.*.application..")
-                 .because("em cada contexto (customer, sales...), o modelo não sabe quem o orquestra");
+      noClasses().that().resideInAPackage("poc.hexagonal.core.domains..")
+                 .should().dependOnClassesThat().resideInAPackage("poc.hexagonal.core.application..")
+                 .because("o domínio não sabe quem o orquestra: application depende de domains, nunca o contrário");
 
   @ArchTest
   static final ArchRule drivingAdaptersDoNotTalkToDrivenAdapters =

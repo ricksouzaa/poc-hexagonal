@@ -1,4 +1,4 @@
-package poc.hexagonal.core.domains.customer.application;
+package poc.hexagonal.core.application.customer;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -6,13 +6,13 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import poc.hexagonal.core.domains.customer.application.ports.out.AddressLocatorPort;
-import poc.hexagonal.core.domains.customer.application.ports.out.CustomerPersistencePort;
-import poc.hexagonal.core.domains.customer.domain.Address;
-import poc.hexagonal.core.domains.customer.domain.Customer;
-import poc.hexagonal.core.domains.customer.domain.exceptions.AddressLocatorUnavailableException;
-import poc.hexagonal.core.domains.customer.domain.exceptions.AddressNotFoundException;
-import poc.hexagonal.core.domains.customer.domain.exceptions.CustomerNotFoundException;
+import poc.hexagonal.core.application.customer.ports.out.AddressLocatorPort;
+import poc.hexagonal.core.application.customer.ports.out.CustomerPersistencePort;
+import poc.hexagonal.core.domains.customer.Address;
+import poc.hexagonal.core.domains.customer.Customer;
+import poc.hexagonal.core.domains.customer.exceptions.AddressLocatorUnavailableException;
+import poc.hexagonal.core.domains.customer.exceptions.AddressNotFoundException;
+import poc.hexagonal.core.domains.customer.exceptions.CustomerNotFoundException;
 
 import java.util.Optional;
 
