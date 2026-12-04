@@ -109,7 +109,7 @@ class CustomerServiceTest {
 
   @Test
   void itShouldKeepTheIdWhenUpdating() {
-    var existing = Customer.register("Maria", new TaxIdNumber(VALID_CPF), null, address());
+    var existing = Customer.builder().name("Maria").taxIdNumber(new TaxIdNumber(VALID_CPF)).address(address()).build();
     when(customerPersistencePort.findById(existing.getId())).thenReturn(Optional.of(existing));
     when(addressLocatorPort.findByZipCode(any(ZipCode.class))).thenReturn(new Found(address()));
 

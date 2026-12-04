@@ -7,51 +7,37 @@ import poc.hexagonal.application.core.customer.domain.exceptions.InvalidTaxIdNum
 import java.time.LocalDate;
 
 /**
- * Raiz do agregado Customer. Só nasce válido e só muda por métodos com nome de negócio;
- * não há setters públicos.
+ * Raiz do agregado Customer. Imutável: só nasce pelo {@link Builder}, cujo {@code build()}
+ * valida as invariantes. Atualizar é gerar uma nova instância com {@link #toBuilder()}.
  */
 public final class Customer {
 
-  private final CustomerId id;
-  private String           name;
-  private TaxIdNumber      taxIdNumber;
-  private LocalDate        birthday;
-  private Address          address;
+  private final CustomerId  id;
+  private final String      name;
+  private final TaxIdNumber taxIdNumber;
+  private final LocalDate   birthday;
+  private final Address     address;
 
-  private Customer(CustomerId id, String name, TaxIdNumber taxIdNumber, LocalDate birthday, Address address) {
-    this.id = id;
-    apply(name, taxIdNumber, birthday, address);
+  private Customer(Builder builder) {
+    this.id = builder.id;
+    this.name = builder.name.strip();
+    this.taxIdNumber = builder.taxIdNumber;
+    this.birthday = builder.birthday;
+    this.address = builder.address;
   }
 
-  /** Cadastro de um cliente novo: a identidade é gerada aqui. */
-  public static Customer register(String name, TaxIdNumber taxIdNumber, LocalDate birthday, Address address) {
-    return new Customer(CustomerId.generate(), name, taxIdNumber, birthday, address);
+  public static Builder builder() {
+    return new Builder();
   }
 
-  /** Reconstrução de um cliente já existente, usada pelos adapters de persistência. */
-  public static Customer restore(CustomerId id, String name, TaxIdNumber taxIdNumber, LocalDate birthday, Address address) {
-    return new Customer(id, name, taxIdNumber, birthday, address);
-  }
-
-  /** Atualização cadastral: as mesmas invariantes do cadastro valem aqui. */
-  public void update(String name, TaxIdNumber taxIdNumber, LocalDate birthday, Address address) {
-    apply(name, taxIdNumber, birthday, address);
-  }
-
-  private void apply(String name, TaxIdNumber taxIdNumber, LocalDate birthday, Address address) {
-    if (name == null || name.isBlank()) {
-      throw new InvalidCustomerNameException();
-    }
-    if (taxIdNumber == null) {
-      throw new InvalidTaxIdNumberException();
-    }
-    if (address == null) {
-      throw new AddressNotInformedException();
-    }
-    this.name = name.strip();
-    this.taxIdNumber = taxIdNumber;
-    this.birthday = birthday;
-    this.address = address;
+  /** Ponto de partida para uma alteração: mantém o id e os dados atuais. */
+  public Builder toBuilder() {
+    return new Builder()
+        .id(id)
+        .name(name)
+        .taxIdNumber(taxIdNumber)
+        .birthday(birthday)
+        .address(address);
   }
 
   public CustomerId getId() {
@@ -72,5 +58,60 @@ public final class Customer {
 
   public Address getAddress() {
     return address;
+  }
+
+  public static final class Builder {
+
+    private CustomerId  id;
+    private String      name;
+    private TaxIdNumber taxIdNumber;
+    private LocalDate   birthday;
+    private Address     address;
+
+    private Builder() {
+    }
+
+    /** Só para reconstruir um cliente existente (persistência). Sem id, o build gera um novo. */
+    public Builder id(CustomerId id) {
+      this.id = id;
+      return this;
+    }
+
+    public Builder name(String name) {
+      this.name = name;
+      return this;
+    }
+
+    public Builder taxIdNumber(TaxIdNumber taxIdNumber) {
+      this.taxIdNumber = taxIdNumber;
+      return this;
+    }
+
+    public Builder birthday(LocalDate birthday) {
+      this.birthday = birthday;
+      return this;
+    }
+
+    public Builder address(Address address) {
+      this.address = address;
+      return this;
+    }
+
+    /** Valida tudo de uma vez: se o build termina, o Customer é válido. */
+    public Customer build() {
+      if (name == null || name.isBlank()) {
+        throw new InvalidCustomerNameException();
+      }
+      if (taxIdNumber == null) {
+        throw new InvalidTaxIdNumberException();
+      }
+      if (address == null) {
+        throw new AddressNotInformedException();
+      }
+      if (id == null) {
+        id = CustomerId.generate();
+      }
+      return new Customer(this);
+    }
   }
 }

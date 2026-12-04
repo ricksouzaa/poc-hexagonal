@@ -35,20 +35,25 @@ public class CustomerService implements CustomerUseCases {
 
   @Override
   public CustomerId register(CustomerCommand command) {
-    var taxIdNumber = new TaxIdNumber(command.taxIdNumber());
-    var address = locateAddress(command.zipCode());
-    var customer = Customer.register(command.name(), taxIdNumber, command.birthday(), address);
+    var customer = Customer.builder()
+                           .name(command.name())
+                           .taxIdNumber(new TaxIdNumber(command.taxIdNumber()))
+                           .birthday(command.birthday())
+                           .address(locateAddress(command.zipCode()))
+                           .build();
     customerPersistencePort.save(customer);
     return customer.getId();
   }
 
   @Override
   public void update(CustomerId id, CustomerCommand command) {
-    var customer = findById(id);
-    var taxIdNumber = new TaxIdNumber(command.taxIdNumber());
-    var address = locateAddress(command.zipCode());
-    customer.update(command.name(), taxIdNumber, command.birthday(), address);
-    customerPersistencePort.save(customer);
+    var updated = findById(id).toBuilder()
+                              .name(command.name())
+                              .taxIdNumber(new TaxIdNumber(command.taxIdNumber()))
+                              .birthday(command.birthday())
+                              .address(locateAddress(command.zipCode()))
+                              .build();
+    customerPersistencePort.save(updated);
   }
 
   private Address locateAddress(String zipCode) {

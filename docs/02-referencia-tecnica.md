@@ -40,7 +40,7 @@ poc.hexagonal
 
 - `TaxIdNumber` (CPF): normaliza para dígitos, exige 11 e valida os dígitos verificadores (DTO continua com `@Size(11)`).
 - `ZipCode` (CEP): normaliza para dígitos e exige 8.
-- `Customer`: só nasce por `register` (gera o `CustomerId`) ou `restore` (persistência) e só muda por `update`; nome, CPF e endereço são obrigatórios.
+- `Customer`: imutável; só nasce por `Customer.builder()...build()`, e o `build()` valida nome, CPF e endereço e gera o `CustomerId` quando não informado. Alteração = `toBuilder()...build()` (mesmo id). A persistência reconstrói pelo builder passando o id.
 - `CustomerService` (um serviço com todos os casos de uso) orquestra: no `register` e no `update`, o endereço vem de `AddressLocatorPort` (ViaCEP primário; BrasilAPI v1 só em falha técnica — ver seção CEP abaixo).
 
 ---

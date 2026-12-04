@@ -9,7 +9,7 @@ import poc.hexagonal.application.core.customer.domain.CustomerId;
 import poc.hexagonal.application.core.customer.domain.TaxIdNumber;
 import poc.hexagonal.application.core.customer.domain.ZipCode;
 
-/** Traduz entre o agregado e o modelo JPA. A volta usa Customer.restore, sem setters. */
+/** Traduz entre o agregado e o modelo JPA. A volta reconstrói pelo builder, passando o id. */
 @Component
 public class CustomerEntityMapper {
 
@@ -24,11 +24,13 @@ public class CustomerEntityMapper {
   }
 
   public Customer toModel(CustomerEntity entity) {
-    return Customer.restore(new CustomerId(entity.getId()),
-                            entity.getName(),
-                            new TaxIdNumber(entity.getTaxIdNumber()),
-                            entity.getBirthday(),
-                            toAddress(entity.getAddress()));
+    return Customer.builder()
+                   .id(new CustomerId(entity.getId()))
+                   .name(entity.getName())
+                   .taxIdNumber(new TaxIdNumber(entity.getTaxIdNumber()))
+                   .birthday(entity.getBirthday())
+                   .address(toAddress(entity.getAddress()))
+                   .build();
   }
 
   private static AddressEmbeddable toEmbeddable(Address address) {

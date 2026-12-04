@@ -36,23 +36,36 @@ class CustomerTest {
   }
 
   @Test
-  void registerGeneratesTheIdentityInTheDomain() {
-    var first = Customer.register("Maria", CPF, null, ADDRESS);
-    var second = Customer.register("Maria", CPF, null, ADDRESS);
+  void buildGeneratesTheIdentityInTheDomain() {
+    var first = valid().build();
+    var second = valid().build();
     assertNotEquals(first.getId(), second.getId());
   }
 
   @Test
-  void customerCannotExistInAnInvalidState() {
-    assertThrows(InvalidCustomerNameException.class, () -> Customer.register(" ", CPF, null, ADDRESS));
-    assertThrows(InvalidTaxIdNumberException.class, () -> Customer.register("Maria", null, null, ADDRESS));
-    assertThrows(AddressNotInformedException.class, () -> Customer.register("Maria", CPF, null, null));
+  void buildValidatesEverythingAtOnce() {
+    assertThrows(InvalidCustomerNameException.class, () -> valid().name(" ").build());
+    assertThrows(InvalidTaxIdNumberException.class, () -> valid().taxIdNumber(null).build());
+    assertThrows(AddressNotInformedException.class, () -> valid().address(null).build());
   }
 
   @Test
-  void updateKeepsTheInvariants() {
-    var customer = Customer.register("Maria", CPF, null, ADDRESS);
-    assertThrows(InvalidCustomerNameException.class, () -> customer.update(null, CPF, null, ADDRESS));
-    assertEquals("Maria", customer.getName());
+  void toBuilderKeepsTheIdAndTheOriginalIsUntouched() {
+    var original = valid().build();
+    var renamed = original.toBuilder().name("Maria Silva").build();
+
+    assertEquals(original.getId(), renamed.getId());
+    assertEquals("Maria Silva", renamed.getName());
+    assertEquals("Maria", original.getName());
+  }
+
+  @Test
+  void anUpdateCannotBreakTheInvariants() {
+    var customer = valid().build();
+    assertThrows(InvalidCustomerNameException.class, () -> customer.toBuilder().name(null).build());
+  }
+
+  private static Customer.Builder valid() {
+    return Customer.builder().name("Maria").taxIdNumber(CPF).address(ADDRESS);
   }
 }
