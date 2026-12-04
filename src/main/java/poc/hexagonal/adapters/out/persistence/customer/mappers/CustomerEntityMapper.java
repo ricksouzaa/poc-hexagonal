@@ -1,24 +1,27 @@
 package poc.hexagonal.adapters.out.persistence.customer.mappers;
 
 import org.mapstruct.Mapper;
-import poc.hexagonal.adapters.mappers.ValueObjectMappings;
+import org.mapstruct.Mapping;
 import poc.hexagonal.adapters.out.persistence.customer.entities.AddressEmbeddable;
 import poc.hexagonal.adapters.out.persistence.customer.entities.CustomerEntity;
 import poc.hexagonal.application.core.customer.domain.Address;
 import poc.hexagonal.application.core.customer.domain.Customer;
 
-/**
- * Na volta (entity → domínio), o MapStruct detecta Customer.builder() e usa o builder,
- * então o build() valida o agregado reconstruído.
- */
+/** Na volta, o MapStruct monta o Customer pelo builder do domínio, então o build() valida. */
 @Mapper(componentModel = "spring")
-public interface CustomerEntityMapper extends ValueObjectMappings {
+public interface CustomerEntityMapper {
 
+  @Mapping(target = "id", source = "id.value")
+  @Mapping(target = "taxIdNumber", source = "taxIdNumber.value")
   CustomerEntity toEntity(Customer customer);
 
+  @Mapping(target = "zipCode", source = "zipCode.value")
+  AddressEmbeddable toEntity(Address address);
+
+  @Mapping(target = "id.value", source = "id")
+  @Mapping(target = "taxIdNumber.value", source = "taxIdNumber")
   Customer toModel(CustomerEntity customerEntity);
 
-  AddressEmbeddable toEmbeddable(Address address);
-
-  Address toAddress(AddressEmbeddable addressEmbeddable);
+  @Mapping(target = "zipCode.value", source = "zipCode")
+  Address toModel(AddressEmbeddable addressEmbeddable);
 }
